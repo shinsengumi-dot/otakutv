@@ -230,6 +230,8 @@ final class WallpaperPlayer {
 
     void update() {
         if (!active || closed || loading || animating || files.isEmpty()) return;
+        // Home's minute tick also calls this: a seconds rotation keeps its pause while the remote is in use.
+        if (ownTick && System.currentTimeMillis() - lastInput < INPUT_QUIET_MS) return;
         String previous = preferences.getString("image", "");
         // A picture outside the time of day's group (the group changed) is replaced at once, not after the interval.
         List<File> playable = playable();
@@ -372,6 +374,9 @@ final class WallpaperPlayer {
             incoming.setAlpha(1f);
             incoming.setTranslationX(0f);
             animating = false;
+            // The dock's glass changes once the slide is over. Swapped as the slide starts, its one software render
+            // landed on the animation's first frames (80 % janky at rest on a Mali-450); a cross-fade redrew the grid
+            // for its whole length (42 %). Here it costs one frame after the motion.
             setFrost(nextFrost);
             if (old != bitmap) image.postDelayed(old::recycle, 500);
         };

@@ -8,10 +8,20 @@ version (`0.2.0-otakutv`); it is based on Clean Your TV launcher 3.5.
 ### Added
 
 - `dock_frost`: the dock as frosted glass over the picture behind it, inspired by Apple's glass. The wallpaper
-  player makes a 160x90 blurred, slightly saturated copy of each picture while it decodes it, off the UI
-  thread, and the dock renders blur, veil and lit edge once into one bitmap. Measured on the Mi
-  Box 3 (Mali-450, OpenGL ES 2.0) while moving the focus: 7.1 % janky frames, against 27.3 % when the three layers
-  were drawn every frame.
+  player makes a 160x90 blurred, slightly saturated copy of each picture while it decodes it, off the UI thread.
+  The dock renders blur, veil and lit edge once into one bitmap, keeps that bitmap while the grid scrolls, and
+  takes the next picture's glass once a slide is over. Janky frames on the Mi Box 3 (Mali-450, OpenGL ES 2.0),
+  same build, two runs each:
+
+  | | `dock_frost` off | `dock_frost` on |
+  |---|---|---|
+  | Focus moving left and right | 13.2 %, 11.1 % | 7.0 %, 2.5 % |
+  | Focus moving up and down | 61.0 %, 37.5 % | 55.7 %, 33.6 % |
+  | At rest, a picture sliding in every 6 s | | 4.0 %, 4.0 % |
+
+  Moving up and down drops many frames with or without the glass on this box. Tried and dropped: drawing the
+  layers every frame (27 % left and right, 80 % up and down), a cross-fade of the glass (42 % at rest), and
+  swapping it as the slide starts (80 % at rest).
 
 ### Changed
 

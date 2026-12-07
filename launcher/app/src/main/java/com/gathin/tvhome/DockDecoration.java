@@ -49,6 +49,11 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     private Bitmap composedFrom;
     private final RectF composedRect = new RectF();
     private int composedX = Integer.MIN_VALUE, composedY = Integer.MIN_VALUE;
+    /** The band's place in the last frame, and when it last moved: a moving band reuses the glass it has. */
+    private final RectF lastSeen = new RectF();
+    private int lastSeenX, lastSeenY;
+    private long lastMoveAt;
+    private static final long SETTLE_MS = 200;
 
     /**
      * @param translucent the cinematic shelf's band: the artwork and the glow show through it.
@@ -184,9 +189,24 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
      */
     private void drawFrost(Canvas c, RecyclerView parent, float radius) {
         parent.getLocationOnScreen(location);
-        if (composed == null || composedFrom != frost || !composedRect.equals(rect)
-                || composedX != location[0] || composedY != location[1]) {
+        boolean sameGlass = composed != null && composedFrom == frost
+                && composed.getWidth() == Math.max(1, Math.round(rect.width()))
+                && composed.getHeight() == Math.max(1, Math.round(rect.height()));
+        boolean samePlace = composedRect.equals(rect) && composedX == location[0] && composedY == location[1];
+        if (!sameGlass) {
             compose(parent, radius);
+        } else if (!samePlace) {
+            // The band is moving (the grid scrolls): rendering the glass every frame cost 80 % of the frames on a
+            // Mali-450. Slide the glass it has along, and render it once for the new place after it has settled.
+            long now = android.os.SystemClock.uptimeMillis();
+            if (!lastSeen.equals(rect) || lastSeenX != location[0] || lastSeenY != location[1]) {
+                lastMoveAt = now;
+                lastSeen.set(rect);
+                lastSeenX = location[0];
+                lastSeenY = location[1];
+            }
+            if (now - lastMoveAt >= SETTLE_MS) compose(parent, radius);
+            else parent.postInvalidateDelayed(SETTLE_MS + 20);
         }
         if (composed != null) c.drawBitmap(composed, rect.left, rect.top, null);
     }
