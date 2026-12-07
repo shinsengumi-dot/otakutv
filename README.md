@@ -22,7 +22,7 @@ does well: debloat lists that disable (never uninstall) the vendor's tracking, a
 root and no network, and themes that change the look without rebuilding anything. OtakuTV adds what an anime
 fan wants on top of it.
 
-> **Version 0.1.0** — first release, tested on a Xiaomi Mi Box 3 (MIBOX3, Android 9).
+> **Version 0.2.0** — frosted-glass dock; first release 0.1.0, tested on a Xiaomi Mi Box 3 (MIBOX3, Android 9).
 
 ## Features
 
@@ -34,6 +34,7 @@ fan wants on top of it.
 | **Fade or slide transitions** | A smooth crossfade or a sideways slide between pictures (no transition before) | `"wallpaper_transition": "slide"` or `"fade"` |
 | **Bilingual captions** | The character's name under the top buttons, with its Japanese name on a smaller second line | `Tanjiro Kamado \| 竈門炭治郎` in `wallpapers/captions.txt` |
 | **Weather next to the clock** | Icon, temperature and sky under the date, updated every 30 minutes | `"header_weather": true` plus the Weather add-on |
+| **Frosted-glass dock** | The dock shows the picture behind it, blurred, with a lit edge, in the spirit of Apple's glass, at no cost in smoothness | `"dock_frost": true` |
 | **iOS-like typography** | The whole interface in Inter, the closest open font to Apple's system font | Built in |
 | **Mi Box 3 debloat list** | A tested list for the Xiaomi Mi Box 3, with the update service disabled *before* PatchWall so it stays off | [`docs/otakutv/xiaomi-mi-box-3-debloat.txt`](docs/otakutv/xiaomi-mi-box-3-debloat.txt) |
 | **Privacy and speed tweaks** | Crash reports to Google off, ad-blocking DNS on, system animations at 0.5×, with a one-command undo | [`tools/otakutv-privacy.ps1`](tools/otakutv-privacy.ps1) |

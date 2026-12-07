@@ -1,7 +1,10 @@
 package com.gathin.tvhome;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapShader;
 import android.graphics.Canvas;
 import android.graphics.LinearGradient;
+import android.graphics.Matrix;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -34,6 +37,23 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     private final boolean singleRow;
     /** dock_band_all: in a single row, the band runs behind every app instead of the dock apps only. */
     private final boolean bandAll;
+    /** dock_frost: the blurred wallpaper behind the band, its veil and its lit top edge; null draws the plain band. */
+    private Bitmap frost;
+    private final Paint frostPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+    private final Paint veil = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint litEdge = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Matrix frostMatrix = new Matrix();
+    private final int[] location = new int[2];
+    /** The finished glass (blur, veil and lit edge) for one band size and one frost, drawn as a single bitmap per frame. */
+    private Bitmap composed;
+    private Bitmap composedFrom;
+    private final RectF composedRect = new RectF();
+    private int composedX = Integer.MIN_VALUE, composedY = Integer.MIN_VALUE;
+    /** The band's place in the last frame, and when it last moved: a moving band reuses the glass it has. */
+    private final RectF lastSeen = new RectF();
+    private int lastSeenX, lastSeenY;
+    private long lastMoveAt;
+    private static final long SETTLE_MS = 200;
 
     /**
      * @param translucent the cinematic shelf's band: the artwork and the glow show through it.
@@ -59,6 +79,14 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         edge.setStyle(Paint.Style.STROKE);
         edge.setStrokeWidth(density);
         edge.setColor(lightGlass ? 0x38FFFFFF : translucent ? 0x26FFFFFF : 0x1FFFFFFF);
+    }
+
+    /** dock_frost: the wallpaper's blurred copy (WallpaperPlayer), or null when there is no picture. */
+    void setFrost(Bitmap blurred) {
+        frost = blurred;
+        frostPaint.setShader(blurred == null ? null
+                : new BitmapShader(blurred, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
+        if (blurred == null) composed = null;   // dropped, not recycled: a display list may still draw it
     }
 
     /** Concentric corners: the band's radius is the tiles' radius plus the band's padding around them. */
@@ -146,7 +174,76 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             shaderTop = rect.top;
             shaderBottom = rect.bottom;
         }
+        if (frost != null) {
+            drawFrost(c, parent, radius);
+            return;
+        }
         c.drawRoundRect(rect, radius, radius, band);
         c.drawRoundRect(rect, radius, radius, edge);
+    }
+
+    /**
+     * Frosted glass: the blurred wallpaper under the band, mapped so each pixel sits over the spot of the picture it
+     * came from, then a white veil that fades downwards and a rim lit from the top. One shader on one round rect: no
+     * clip path and no per-frame blur, which a Mali-450 could not afford.
+     */
+    private void drawFrost(Canvas c, RecyclerView parent, float radius) {
+        parent.getLocationOnScreen(location);
+        boolean sameGlass = composed != null && composedFrom == frost
+                && composed.getWidth() == Math.max(1, Math.round(rect.width()))
+                && composed.getHeight() == Math.max(1, Math.round(rect.height()));
+        boolean samePlace = composedRect.equals(rect) && composedX == location[0] && composedY == location[1];
+        if (!sameGlass) {
+            compose(parent, radius);
+        } else if (!samePlace) {
+            // The band is moving (the grid scrolls): rendering the glass every frame cost 80 % of the frames on a
+            // Mali-450. Slide the glass it has along, and render it once for the new place after it has settled.
+            long now = android.os.SystemClock.uptimeMillis();
+            if (!lastSeen.equals(rect) || lastSeenX != location[0] || lastSeenY != location[1]) {
+                lastMoveAt = now;
+                lastSeen.set(rect);
+                lastSeenX = location[0];
+                lastSeenY = location[1];
+            }
+            if (now - lastMoveAt >= SETTLE_MS) compose(parent, radius);
+            else parent.postInvalidateDelayed(SETTLE_MS + 20);
+        }
+        if (composed != null) c.drawBitmap(composed, rect.left, rect.top, null);
+    }
+
+    /**
+     * Renders the glass once into a bitmap the size of the band: the blurred picture mapped to its place on screen,
+     * the veil and the lit edge. Focus moves redraw the grid every frame, and three antialiased shader layers over
+     * the whole band cost a Mali-450 a third of its frames; one bitmap costs what the plain band did.
+     */
+    private void compose(RecyclerView parent, float radius) {
+        int w = Math.max(1, Math.round(rect.width())), h = Math.max(1, Math.round(rect.height()));
+        Bitmap out;
+        try {
+            out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        } catch (OutOfMemoryError e) {
+            composed = null;
+            return;
+        }
+        Canvas g = new Canvas(out);
+        View screen = parent.getRootView();
+        RectF local = new RectF(0, 0, w, h);
+        frostMatrix.setScale(screen.getWidth() / (float) frost.getWidth(), screen.getHeight() / (float) frost.getHeight());
+        frostMatrix.postTranslate(-location[0] - rect.left, -location[1] - rect.top);
+        frostPaint.getShader().setLocalMatrix(frostMatrix);
+        g.drawRoundRect(local, radius, radius, frostPaint);
+        veil.setShader(new LinearGradient(0, 0, 0, h, 0x2EFFFFFF, 0x0AFFFFFF, Shader.TileMode.CLAMP));
+        g.drawRoundRect(local, radius, radius, veil);
+        float inset = 0.75f * density;
+        RectF edgeRect = new RectF(inset, inset, w - inset, h - inset);
+        litEdge.setShader(new LinearGradient(0, 0, 0, h, 0x8CFFFFFF, 0x1AFFFFFF, Shader.TileMode.CLAMP));
+        litEdge.setStyle(Paint.Style.STROKE);
+        litEdge.setStrokeWidth(1.25f * density);
+        g.drawRoundRect(edgeRect, radius - inset, radius - inset, litEdge);
+        composed = out;
+        composedFrom = frost;
+        composedRect.set(rect);
+        composedX = location[0];
+        composedY = location[1];
     }
 }

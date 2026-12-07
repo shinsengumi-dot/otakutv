@@ -1,7 +1,39 @@
 # Changelog
 
 OtakuTV follows [Semantic Versioning](https://semver.org/). The launcher's `versionName` carries the OtakuTV
-version (`0.1.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+version (`0.2.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- `dock_frost`: the dock as frosted glass over the picture behind it, inspired by Apple's glass. The wallpaper
+  player makes a 160x90 blurred, slightly saturated copy of each picture while it decodes it, off the UI thread.
+  The dock renders blur, veil and lit edge once into one bitmap, keeps that bitmap while the grid scrolls, and
+  takes the next picture's glass once a slide is over. Janky frames on the Mi Box 3 (Mali-450, OpenGL ES 2.0),
+  same build, two runs each:
+
+  | | `dock_frost` off | `dock_frost` on |
+  |---|---|---|
+  | Focus moving left and right | 13.2 %, 11.1 % | 7.0 %, 2.5 % |
+  | Focus moving up and down | 61.0 %, 37.5 % | 55.7 %, 33.6 % |
+  | At rest, a picture sliding in every 6 s | | 4.0 %, 4.0 % |
+
+  Moving up and down drops many frames with or without the glass on this box. Tried and dropped: drawing the
+  layers every frame (27 % left and right, 80 % up and down), a cross-fade of the glass (42 % at rest), and
+  swapping it as the slide starts (80 % at rest).
+
+### Changed
+
+- With `wallpaper_rotation_seconds`, the next picture waits while the remote is in use (2.5 s after the last key).
+  Before this, navigating while pictures changed every 6 s dropped 9.4 % of frames on the Mi Box 3.
+
+### Not taken
+
+- `advanced_effects` (lifted tiles with a shadow) tripled the dropped frames on the Mi Box 3 (32.5 %); the OtakuTV
+  example theme leaves it off.
+- The Flutter library liquid_glass_widgets: the launcher is native Java, and its refraction needs a GPU the Mi Box 3
+  does not have.
 
 ## [0.1.0] - 2026-11-18
 

@@ -216,6 +216,8 @@ final class Config {
     String wallpaperTransition = "none";
     /** config.json header_weather: the Weather add-on's reading under the date (off by default). */
     boolean headerWeather;
+    /** config.json dock_frost: the dock band as frosted glass over a blurred copy of the wallpaper (off by default). */
+    boolean dockFrost;
     final int wallpaperDim;
     /** The dock band's opacity in percent (config.json dock_opacity, 30-100): below 100 the wallpaper shows through. */
     final int dockOpacity;
@@ -746,6 +748,7 @@ final class Config {
         built.wallpaperRotationSeconds = rotationSeconds;
         built.wallpaperTransition = transition;
         built.headerWeather = json != null && bool(json, "header_weather", false);
+        built.dockFrost = json != null && bool(json, "dock_frost", false);
         return built;
     }
 
