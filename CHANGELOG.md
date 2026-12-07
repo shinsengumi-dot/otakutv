@@ -1,7 +1,29 @@
 # Changelog
 
 OtakuTV follows [Semantic Versioning](https://semver.org/). The launcher's `versionName` carries the OtakuTV
-version (`0.1.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+version (`0.2.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+
+## [0.2.0] - 2026-12-07
+
+### Added
+
+- `dock_frost`: the dock as frosted glass over the picture behind it, inspired by Apple's glass. The wallpaper
+  player makes a 160x90 blurred, slightly saturated copy of each picture while it decodes it, off the UI
+  thread, and the dock renders blur, veil and lit edge once into one bitmap. Measured on the Mi
+  Box 3 (Mali-450, OpenGL ES 2.0) while moving the focus: 7.1 % janky frames, against 27.3 % when the three layers
+  were drawn every frame.
+
+### Changed
+
+- With `wallpaper_rotation_seconds`, the next picture waits while the remote is in use (2.5 s after the last key).
+  Before this, navigating while pictures changed every 6 s dropped 9.4 % of frames on the Mi Box 3.
+
+### Not taken
+
+- `advanced_effects` (lifted tiles with a shadow) tripled the dropped frames on the Mi Box 3 (32.5 %); the OtakuTV
+  example theme leaves it off.
+- The Flutter library liquid_glass_widgets: the launcher is native Java, and its refraction needs a GPU the Mi Box 3
+  does not have.
 
 ## [0.1.0] - 2026-11-18
 

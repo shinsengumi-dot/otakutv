@@ -28,5 +28,6 @@
   "advanced_effects": false,
   "reduced_motion": false,
   "focus_overshoot": true,
-  "glass_style": "glass"
+  "glass_style": "glass",
+  "dock_frost": true
 }

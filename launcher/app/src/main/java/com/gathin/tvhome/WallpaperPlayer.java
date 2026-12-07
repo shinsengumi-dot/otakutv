@@ -5,6 +5,10 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Paint;
+import android.graphics.Rect;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
@@ -48,10 +52,26 @@ final class WallpaperPlayer {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
+            if (!active || closed) return;
+            // The picture waits while the remote is in use: a change under a moving focus drops frames on small GPUs
+            // and pulls the eye away from what is being chosen.
+            long quiet = System.currentTimeMillis() - lastInput;
+            if (quiet < INPUT_QUIET_MS) {
+                root.postDelayed(this, INPUT_QUIET_MS - quiet + 50);
+                return;
+            }
             update();
-            if (active && !closed) root.postDelayed(this, interval);
+            root.postDelayed(this, interval);
         }
     };
+    private static final long INPUT_QUIET_MS = 2_500L;
+    /** The last remote key press, from noteInput(); a seconds rotation waits until the remote has been still. */
+    private long lastInput;
+    /** dock_frost: a small blurred copy of the picture on screen, for the dock's frosted glass. */
+    private final boolean frostEnabled;
+    private Bitmap frost;
+    private java.util.function.Consumer<Bitmap> frostListener;
+    static final int FROST_WIDTH = 160;
     private final int backgroundColor;
     private final List<File> files;
     private final long interval;
@@ -89,6 +109,7 @@ final class WallpaperPlayer {
                 : config.wallpaperRotationMinutes * 60_000L;
         ownTick = config.wallpaperRotationSeconds > 0;
         transition = config.wallpaperTransition;
+        frostEnabled = config.dockFrost;
         bitmapConfig = config.wallpaperTrueColor ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
         // The dim is painted into the picture (decode), so no full-screen shade layer is drawn on every frame.
         dimColor = config.wallpaperDim > 0 ? (config.wallpaperDim * 255 / 100) << 24 : 0;
@@ -141,9 +162,11 @@ final class WallpaperPlayer {
         File first = WallpaperRotation.find(playable, previous);
         if (first == null) first = WallpaperRotation.pick(playable, previous, order, random);
         while (first != null) {
-            Bitmap bitmap = decode(first);
+            Bitmap[] frostOut = new Bitmap[1];
+            Bitmap bitmap = decode(first, frostOut);
             if (bitmap != null) {
                 show(bitmap);
+                setFrost(frostOut[0]);
                 // The picture covers the whole screen: the root's plain colour under it is overdraw.
                 root.setBackground(null);
                 displayed = first.getName();
@@ -183,6 +206,7 @@ final class WallpaperPlayer {
         // let Android reclaim its native buffer after rendering releases it instead of recycling it mid-frame.
         current = null;
         displayed = "";
+        setFrost(null);
         root.setBackgroundColor(backgroundColor);
     }
 
@@ -218,7 +242,8 @@ final class WallpaperPlayer {
         File next = selected;
         loading = true;
         decoder.execute(() -> {
-            Bitmap bitmap = decode(next);
+            Bitmap[] frostOut = new Bitmap[1];
+            Bitmap bitmap = decode(next, frostOut);
             root.post(() -> {
                 loading = false;
                 if (closed || !active) {
@@ -231,7 +256,7 @@ final class WallpaperPlayer {
                     update();
                     return;
                 }
-                showAnimated(bitmap);
+                showAnimated(bitmap, frostOut[0]);
                 displayed = next.getName();
                 showCaption(true);
                 if (!displayed.equals(previous) || changed == 0) {
@@ -328,9 +353,10 @@ final class WallpaperPlayer {
     }
 
     /** A rotation's change: with wallpaper_transition, the new picture fades or slides in over the old one. */
-    private void showAnimated(Bitmap bitmap) {
+    private void showAnimated(Bitmap bitmap, Bitmap nextFrost) {
         if (incoming == null || current == null) {
             show(bitmap);
+            setFrost(nextFrost);
             return;
         }
         Bitmap old = current;
@@ -346,6 +372,7 @@ final class WallpaperPlayer {
             incoming.setAlpha(1f);
             incoming.setTranslationX(0f);
             animating = false;
+            setFrost(nextFrost);
             if (old != bitmap) image.postDelayed(old::recycle, 500);
         };
         if ("slide".equals(transition)) {
@@ -376,7 +403,48 @@ final class WallpaperPlayer {
         animating = false;
     }
 
-    private Bitmap decode(File file) {
+    /** Remote key pressed: a seconds rotation holds the next picture until the remote is still again. */
+    void noteInput() {
+        lastInput = System.currentTimeMillis();
+    }
+
+    /** dock_frost: called now with the current frost (or null) and again each time the picture changes. */
+    void setFrostListener(java.util.function.Consumer<Bitmap> listener) {
+        frostListener = listener;
+        if (listener != null) listener.accept(frost);
+    }
+
+    private void setFrost(Bitmap next) {
+        // Never recycled: a display list can still hold the old one, and at 160x90 it is about 56 KB.
+        frost = next;
+        if (frostListener != null) frostListener.accept(next);
+    }
+
+    /**
+     * The picture as CENTER_CROP shows it, shrunk to 160 px wide at the screen's shape, saturated a little and
+     * box-blurred three times: drawn back over the dock at screen size, it reads as frosted glass over the picture.
+     */
+    private Bitmap makeFrost(Bitmap decoded) {
+        int dw = decoded.getWidth(), dh = decoded.getHeight();
+        int cw = dw, ch = dh;
+        if ((long) dw * height > (long) dh * width) cw = (int) ((long) dh * width / height);
+        else ch = (int) ((long) dw * height / width);
+        int fw = FROST_WIDTH, fh = Math.max(1, Math.round(FROST_WIDTH * (float) height / width));
+        Bitmap small = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888);
+        Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+        ColorMatrix saturate = new ColorMatrix();
+        saturate.setSaturation(1.35f);
+        paint.setColorFilter(new ColorMatrixColorFilter(saturate));
+        Rect src = new Rect((dw - cw) / 2, (dh - ch) / 2, (dw + cw) / 2, (dh + ch) / 2);
+        new Canvas(small).drawBitmap(decoded, src, new Rect(0, 0, fw, fh), paint);
+        int[] px = new int[fw * fh];
+        small.getPixels(px, 0, fw, 0, 0, fw, fh);
+        FrostBlur.blur(px, fw, fh, 3, 3);
+        small.setPixels(px, 0, fw, 0, 0, fw, fh);
+        return small;
+    }
+
+    private Bitmap decode(File file, Bitmap[] frostOut) {
         try {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
@@ -398,6 +466,13 @@ final class WallpaperPlayer {
             Bitmap decoded = BitmapFactory.decodeFile(file.getPath(), options);
             if (decoded == null) return null;
             if (dimColor != 0) new Canvas(decoded).drawColor(dimColor);
+            if (frostEnabled) {
+                try {
+                    frostOut[0] = makeFrost(decoded);
+                } catch (Exception | OutOfMemoryError ignored) {
+                    frostOut[0] = null;   // the dock keeps its plain band
+                }
+            }
             // One copy in GPU memory instead of a software bitmap plus its texture; the decode stays off the UI
             // thread for rotations, and Home's return no longer uploads 4-8 MB to the GPU.
             Bitmap gpu = decoded.copy(Bitmap.Config.HARDWARE, false);
