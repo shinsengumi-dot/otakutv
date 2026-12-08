@@ -234,6 +234,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private SpringAnimation springX, springY;
     /** glass_jelly: the springs' last speeds (px/s), turned into a stretch of the highlight along its move. */
     private float jellyVx, jellyVy;
+    /** The edge the stretch is anchored to is chosen when a move starts and kept until the springs settle. */
+    private boolean jellyAnchored;
     private float glassTargetX, glassTargetY;
     // How far the grid has scrolled the glass. springY works without it, in grid content space, so a
     // scroll moves the glass in lockstep with its tile instead of becoming a moving spring target.
@@ -852,6 +854,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (!springX.isRunning() && !springY.isRunning()) {
                     jellyVx = 0f;
                     jellyVy = 0f;
+                    jellyAnchored = false;
                     glass.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
                 }
             };
@@ -1953,9 +1956,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     /** Refits the glass to the focused holder once the grid layout and tile dimensions settle. */
-    /** glass_jelly: stretch along the faster axis, a little thinner across it, at most 14 %. */
+    /**
+     * glass_jelly: stretch along the faster axis, a little thinner across it, at most 30 %. The trailing edge stays put
+     * and the leading edge runs ahead, so the glass reads as a drop pulled towards the next app, not a pulse.
+     */
     private void applyJelly() {
         float sx = Jelly.stretch(jellyVx, density), sy = Jelly.stretch(jellyVy, density);
+        if (!jellyAnchored && (jellyVx != 0f || jellyVy != 0f)) {
+            // Chosen once per move: an overshoot reverses the speed, and moving the pivot while stretched would jump.
+            glass.setPivotX(jellyVx > 0 ? 0f : jellyVx < 0 ? glass.getWidth() : glass.getWidth() / 2f);
+            glass.setPivotY(jellyVy > 0 ? 0f : jellyVy < 0 ? glass.getHeight() : glass.getHeight() / 2f);
+            jellyAnchored = true;
+        }
         glass.setScaleX(1f + sx - sy * 0.5f);
         glass.setScaleY(1f + sy - sx * 0.5f);
     }

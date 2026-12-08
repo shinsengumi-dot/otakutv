@@ -19,6 +19,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
+import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -410,6 +411,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     @NonNull
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        if (viewType == 1 && singleRow) return new RecyclerView.ViewHolder(libraryTile(parent)) { };
         if (viewType == 1) {
             View row = LayoutInflater.from(ctx).inflate(R.layout.row_app_library, parent, false);
             View button = row.findViewById(R.id.btnLibrary);
@@ -908,6 +910,85 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     /** Corner radius for a tile of this width: 16dp at the design width, proportionally less when smaller. */
+    /**
+     * single_row: the App library as a tile of the row, the size of an app tile and inside the dock's band, instead of
+     * the screen-wide pill that scrolled every app away and left the band a sliver. Focused it zooms like a tile and
+     * turns white like the top bar's buttons; Left and Up move on as from any tile, Right and Down stop at the end.
+     */
+    private View libraryTile(ViewGroup parent) {
+        float density = parent.getResources().getDisplayMetrics().density;
+        int width = parent.getWidth() > 0 ? parent.getWidth() : parent.getMeasuredWidth();
+        int inner = width - parent.getPaddingLeft() - parent.getPaddingRight();
+        int w = tileWidthPx(inner, parent.getHeight(), dockSize, rowsBelowDock, dockTitle, dockRow, density), h = tileHeightPx(w);
+        FrameLayout item = new FrameLayout(ctx);
+        item.setClipChildren(false);
+        item.setClipToPadding(false);
+        int pad = Math.round(8 * density);
+        item.setPadding(0, pad, 0, pad);
+        item.setLayoutParams(new RecyclerView.LayoutParams(inner / dockSize, ViewGroup.LayoutParams.WRAP_CONTENT));
+        float radius = cornerRadius(w, density);
+        GradientDrawable rest = new GradientDrawable();
+        rest.setCornerRadius(radius);
+        rest.setColor(0x33FFFFFF);
+        rest.setStroke(Math.round(density), 0x40FFFFFF);
+        GradientDrawable lit = new GradientDrawable();
+        lit.setCornerRadius(radius);
+        lit.setColor(0xF5FFFFFF);
+        android.graphics.drawable.StateListDrawable bg = new android.graphics.drawable.StateListDrawable();
+        bg.addState(new int[]{android.R.attr.state_focused}, lit);
+        bg.addState(new int[]{}, rest);
+        FrameLayout card = new FrameLayout(ctx);
+        card.setId(R.id.btnLibrary);
+        card.setBackground(bg);
+        card.setFocusable(true);
+        card.setClickable(true);
+        card.setContentDescription(ctx.getString(R.string.app_library));
+        item.addView(card, new FrameLayout.LayoutParams(w, h, Gravity.CENTER_HORIZONTAL | Gravity.TOP));
+        ImageView icon = new ImageView(ctx);
+        icon.setImageResource(R.drawable.ic_apps);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        int size = Math.round(h * 0.40f);
+        card.addView(icon, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
+        TextView name = new TextView(ctx);
+        name.setText(R.string.app_library);
+        name.setGravity(Gravity.CENTER);
+        name.setSingleLine(true);
+        name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        name.setTextColor(0xF2FFFFFF);
+        name.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
+        name.setAlpha(0f);
+        name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        try {
+            name.setTypeface(UiFont.get(ctx, R.string.font_medium));
+        } catch (Exception ignored) {
+            // the system font is fine
+        }
+        // The cell's width, not the tile's: "Bibliothèque d'applications" was cut at the tile's edge.
+        FrameLayout.LayoutParams nameLp = new FrameLayout.LayoutParams(inner / dockSize, Math.round(22 * density),
+                Gravity.CENTER_HORIZONTAL | Gravity.TOP);
+        nameLp.topMargin = h + Math.round(7 * density);
+        item.addView(name, nameLp);
+        float zoom = zoom(animations, advancedEffects);
+        card.setOnClickListener(v -> listener.onLibraryRequested());
+        card.setOnFocusChangeListener((v, focused) -> {
+            if (focused) listener.onLibraryFocused();
+            icon.setColorFilter(focused ? 0xFF1C1C1E : 0xFFFFFFFF);
+            float s = focused ? zoom : 1f;
+            if (animations && !reducedMotion) {
+                v.animate().scaleX(s).scaleY(s).setDuration(focused ? 220 : 160)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator(1.5f)).start();
+                name.animate().alpha(focused ? 1f : 0f).setDuration(180).start();
+            } else {
+                v.setScaleX(s);
+                v.setScaleY(s);
+                name.setAlpha(focused ? 1f : 0f);
+            }
+        });
+        card.setOnKeyListener((v, key, event) -> event.getAction() == KeyEvent.ACTION_DOWN
+                && (key == KeyEvent.KEYCODE_DPAD_RIGHT || key == KeyEvent.KEYCODE_DPAD_DOWN));
+        return item;
+    }
+
     static float cornerRadius(int tileWidthPx, float density) {
         return 16f * density * Math.min(1f, tileWidthPx / (DESIGN_W_DP * density));
     }
