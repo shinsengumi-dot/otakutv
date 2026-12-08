@@ -705,8 +705,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (cfg.dockFrost) {
             // dock_frost: the band and the top bar's pills show the blurred picture behind them, updated as it changes.
             java.util.List<FrostPill> pills = new java.util.ArrayList<>();
-            for (int id : new int[]{R.id.btnInputs, R.id.btnWifi, R.id.btnVpn, R.id.btnReorder, R.id.btnLibraryTop,
-                    R.id.btnSettings}) {
+            // Not btnVpn: its plain background is copied through getConstantState() for the VPN badge, which a
+            // FrostPill does not offer.
+            for (int id : new int[]{R.id.btnInputs, R.id.btnWifi, R.id.btnReorder, R.id.btnLibraryTop, R.id.btnSettings}) {
                 FrostPill pill = FrostPill.wrap(findViewById(id), density);
                 if (pill != null) pills.add(pill);
             }

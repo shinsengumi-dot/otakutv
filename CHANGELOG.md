@@ -10,15 +10,20 @@ version (`0.3.0-otakutv`); it is based on Clean Your TV launcher 3.5.
 - `focus_scale` (100 to 130): how much the focused app grows; the others shrink to leave it room.
 - `glass_jelly`: the focus highlight stretches along its move with the spring's speed (up to 14 %) and settles
   back, a liquid-glass feel that only scales the cached highlight.
-- `dock_frost` also frosts the round buttons of the top bar at rest; focused, they keep their solid white.
+- `dock_frost` also frosts the round buttons of the top bar at rest (not the VPN badge); focused, they keep their solid
+  white.
 
 ### Changed
 
 - The example theme uses `single_row` with `dock_band_all`: one frosted band across the screen instead of a framed
   first row over an unframed second one, and no vertical moves, which dropped 34 to 61 % of frames on the Mi Box 3.
 
-Janky frames on the Mi Box 3, focus moving along the whole row and back, second run after a theme push: 5.4 % with
-the single row, 6.3 % with `focus_scale` 118 and the frosted buttons, 2.9 % with `glass_jelly` added.
+Janky frames on the Mi Box 3, focus moving along the whole row and back, second run after a theme push: 3 to 6 %
+with the single row, `focus_scale` 118, the frosted buttons and `glass_jelly` (single runs of 5.4 %, 6.3 % and 2.9 %
+as each was added: within run-to-run noise, so none of them measurably costs frames).
+
+Not done: refracting the wallpaper behind the moving highlight (feasible in principle on this box, not built or
+measured), a moving specular highlight, and smooth vertical scrolling in grid layouts (the single row avoids it).
 
 ## [0.2.0] - 2026-12-07
 
