@@ -71,6 +71,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
+import androidx.dynamicanimation.animation.DynamicAnimation;
 import androidx.dynamicanimation.animation.FloatPropertyCompat;
 import androidx.dynamicanimation.animation.SpringAnimation;
 import androidx.dynamicanimation.animation.SpringForce;
@@ -231,6 +232,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private Drawable.ConstantState vpnPlainBackground;
     private ColorStateList vpnPlainInk;
     private SpringAnimation springX, springY;
+    /** glass_jelly: the springs' last speeds (px/s), turned into a stretch of the highlight along its move. */
+    private float jellyVx, jellyVy;
+    /** The edge the stretch is anchored to is chosen when a move starts and kept until the springs settle. */
+    private boolean jellyAnchored;
     private float glassTargetX, glassTargetY;
     // How far the grid has scrolled the glass. springY works without it, in grid content space, so a
     // scroll moves the glass in lockstep with its tile instead of becoming a moving spring target.
@@ -516,6 +521,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // the theme's background, so launch looks the same.
         getWindow().setBackgroundDrawable(null);
         wallpaperPlayer = new WallpaperPlayer(this, root, cfg);
+        AppAdapter.focusScaleSetting = cfg.focusScalePercent > 0 ? cfg.focusScalePercent / 100f : 0f;
         sky = findViewById(R.id.sky);
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
@@ -692,14 +698,28 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             public void onChildViewDetachedFromWindow(@NonNull View v) {
             }
         });
+        DockDecoration dock = null;
         if (dockRow) {
-            DockDecoration dock = new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass,
+            dock = new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass,
                     cfg.dockEvenPadding, cfg.dockBand, singleRow, cfg.dockBandAll);
             grid.addItemDecoration(dock);
-            // dock_frost: the band shows the blurred picture behind it, updated as the wallpaper changes.
-            if (cfg.dockFrost) wallpaperPlayer.setFrostListener(blurred -> {
-                dock.setFrost(blurred);
-                grid.invalidate();
+        }
+        if (cfg.dockFrost) {
+            // dock_frost: the band and the top bar's pills show the blurred picture behind them, updated as it changes.
+            java.util.List<FrostPill> pills = new java.util.ArrayList<>();
+            // Not btnVpn: its plain background is copied through getConstantState() for the VPN badge, which a
+            // FrostPill does not offer.
+            for (int id : new int[]{R.id.btnInputs, R.id.btnWifi, R.id.btnReorder, R.id.btnLibraryTop, R.id.btnSettings}) {
+                FrostPill pill = FrostPill.wrap(findViewById(id), density);
+                if (pill != null) pills.add(pill);
+            }
+            DockDecoration frostedDock = dock;
+            wallpaperPlayer.setFrostListener(blurred -> {
+                if (frostedDock != null) {
+                    frostedDock.setFrost(blurred);
+                    grid.invalidate();
+                }
+                for (FrostPill pill : pills) pill.setFrost(blurred);
             });
         }
         if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
@@ -819,6 +839,28 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 v.setTranslationY(value + glassScrollShift);
             }
         });
+        if (cfg.glassJelly && animations && !reducedMotion) {
+            // Liquid glass: the highlight stretches along its move in proportion to its speed and settles back as the
+            // springs stop. Only scaleX and scaleY change, so its cached layer is moved, never redrawn.
+            springX.addUpdateListener((anim, value, velocity) -> {
+                jellyVx = velocity;
+                applyJelly();
+            });
+            springY.addUpdateListener((anim, value, velocity) -> {
+                jellyVy = velocity;
+                applyJelly();
+            });
+            DynamicAnimation.OnAnimationEndListener settle = (anim, canceled, value, velocity) -> {
+                if (!springX.isRunning() && !springY.isRunning()) {
+                    jellyVx = 0f;
+                    jellyVy = 0f;
+                    jellyAnchored = false;
+                    glass.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
+                }
+            };
+            springX.addEndListener(settle);
+            springY.addEndListener(settle);
+        }
         for (SpringAnimation s : new SpringAnimation[]{springX, springY}) {
             if (reducedMotion) {
                 Motion.reduce(s);
@@ -1914,6 +1956,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     /** Refits the glass to the focused holder once the grid layout and tile dimensions settle. */
+    /**
+     * glass_jelly: stretch along the faster axis, a little thinner across it, at most 30 %. The trailing edge stays put
+     * and the leading edge runs ahead, so the glass reads as a drop pulled towards the next app, not a pulse.
+     */
+    private void applyJelly() {
+        float sx = Jelly.stretch(jellyVx, density), sy = Jelly.stretch(jellyVy, density);
+        if (!jellyAnchored && (jellyVx != 0f || jellyVy != 0f)) {
+            // Chosen once per move: an overshoot reverses the speed, and moving the pivot while stretched would jump.
+            glass.setPivotX(jellyVx > 0 ? 0f : jellyVx < 0 ? glass.getWidth() : glass.getWidth() / 2f);
+            glass.setPivotY(jellyVy > 0 ? 0f : jellyVy < 0 ? glass.getHeight() : glass.getHeight() / 2f);
+            jellyAnchored = true;
+        }
+        glass.setScaleX(1f + sx - sy * 0.5f);
+        glass.setScaleY(1f + sy - sx * 0.5f);
+    }
+
     private void refitGlass() {
         if (isDestroyed() || adapter.appCount() == 0 || libraryFocusPending) return;
         int pos = Math.max(0, Math.min(lastFocused, adapter.appCount() - 1));

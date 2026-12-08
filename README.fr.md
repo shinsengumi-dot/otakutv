@@ -23,7 +23,7 @@ projet fait bien : des listes de débloat qui désactivent (sans jamais désinst
 launcher léger sans root ni accès réseau, et des thèmes qui changent l'apparence sans rien recompiler. OtakuTV
 y ajoute ce qu'un fan d'anime attend.
 
-> **Version 0.2.0** — dock en verre dépoli ; première version 0.1.0, testée sur une Xiaomi Mi Box 3 (MIBOX3, Android 9).
+> **Version 0.3.0** — focus liquide, boutons en verre, une seule rangée pleine largeur ; première version 0.1.0, testée sur une Xiaomi Mi Box 3 (MIBOX3, Android 9).
 
 ## Fonctionnalités
 
@@ -35,6 +35,7 @@ y ajoute ce qu'un fan d'anime attend.
 | **Transitions fondu ou balayage** | Un fondu enchaîné ou un glissement latéral entre deux images (aucune transition avant) | `"wallpaper_transition": "slide"` ou `"fade"` |
 | **Noms bilingues** | Le nom du personnage sous les boutons du haut, avec son nom japonais en plus petit dessous | `Tanjiro Kamado \| 竈門炭治郎` dans `wallpapers/captions.txt` |
 | **Météo à côté de l'heure** | Icône, température et ciel sous la date, mis à jour toutes les 30 minutes | `"header_weather": true` et l'add-on Météo |
+| **Focus liquide** | L'appli sélectionnée grandit plus que les autres, et le reflet en verre s'étire comme un liquide en se déplaçant | `"focus_scale": 118`, `"glass_jelly": true` |
 | **Dock en verre dépoli** | Le dock laisse voir l'image derrière lui, floutée, avec un liseré lumineux, dans l'esprit du verre d'Apple, sans perte de fluidité | `"dock_frost": true` |
 | **Typographie façon iOS** | Toute l'interface en Inter, la police libre la plus proche de celle d'Apple | Intégrée |
 | **Liste de débloat Mi Box 3** | Une liste testée pour la Mi Box 3, qui désactive le service de mise à jour *avant* PatchWall pour qu'il ne revienne pas | [`docs/otakutv/xiaomi-mi-box-3-debloat.txt`](docs/otakutv/xiaomi-mi-box-3-debloat.txt) |

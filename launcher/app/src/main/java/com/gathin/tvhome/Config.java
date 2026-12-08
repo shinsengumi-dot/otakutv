@@ -218,6 +218,10 @@ final class Config {
     boolean headerWeather;
     /** config.json dock_frost: the dock band as frosted glass over a blurred copy of the wallpaper (off by default). */
     boolean dockFrost;
+    /** config.json focus_scale: how much a focused tile grows, in percent (100-130); 0 keeps the built-in zoom. */
+    int focusScalePercent;
+    /** config.json glass_jelly: the focus highlight stretches along its move like liquid (off by default). */
+    boolean glassJelly;
     final int wallpaperDim;
     /** The dock band's opacity in percent (config.json dock_opacity, 30-100): below 100 the wallpaper shows through. */
     final int dockOpacity;
@@ -749,6 +753,8 @@ final class Config {
         built.wallpaperTransition = transition;
         built.headerWeather = json != null && bool(json, "header_weather", false);
         built.dockFrost = json != null && bool(json, "dock_frost", false);
+        built.focusScalePercent = json == null ? 0 : integer(json, "focus_scale", 0, 100, 130);
+        built.glassJelly = json != null && bool(json, "glass_jelly", false);
         return built;
     }
 
