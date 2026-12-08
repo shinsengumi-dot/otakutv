@@ -98,6 +98,18 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     static final float FOCUS_SCALE = 1.10f;
+    /**
+     * config.json focus_scale as a factor (1.0 to 1.3), or 0 for the default zoom. Set once by MainActivity before the
+     * grid is laid out; the resting tiles shrink to leave the zoomed one its room, as they do for FOCUS_SCALE.
+     */
+    static float focusScaleSetting = 0f;
+
+    /** The zoom a focused tile grows to: focus_scale when set, otherwise the built-in one. */
+    static float zoom(boolean animations, boolean advancedEffects) {
+        if (!animations) return 1f;
+        if (focusScaleSetting > 0f) return focusScaleSetting;
+        return advancedEffects ? 1.12f : 1.10f;
+    }
     /** Design size of a tile (dp); tiles shrink from here when the columns don't fit, see tileWidthPx. */
     static final float DESIGN_W_DP = 180f, DESIGN_H_DP = 101f;
 
@@ -109,7 +121,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         int design = Math.round(DESIGN_W_DP * density);
         if (innerWidthPx <= 0 || columns <= 0) return design;
         int cell = innerWidthPx / columns;
-        int fit = (int) ((cell - 12 * density) / FOCUS_SCALE);
+        int fit = (int) ((cell - 12 * density) / Math.max(FOCUS_SCALE, focusScaleSetting));
         return Math.max(Math.round(80 * density), Math.min(design, fit));
     }
 
@@ -677,7 +689,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     float focusScale() {
-        return !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
+        return zoom(animations, advancedEffects);
     }
 
     /** A vivid colour sampled from the app's banner (or icon), cached per entry; a card's accent when it set one. */
@@ -954,7 +966,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 view.animate().cancel();
                 banner.animate().cancel();
                 name.animate().cancel();
-                float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
+                float scale = zoom(animations, advancedEffects);
                 float s = focused ? scale : 1f;
                 if (!animations) {
                     view.setScaleX(1f);

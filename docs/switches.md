@@ -33,6 +33,8 @@ rule sit on its wanted list until a screenshot arrives.
 | `wallpaper_rotation_seconds` | <img src="switches/wallpaper_rotation_seconds.jpg" width="320" alt="wallpaper_rotation_seconds 6 on a TV, the next picture sliding in"> |
 | `wallpaper_transition` | <img src="switches/wallpaper_transition.jpg" width="320" alt="wallpaper_transition slide on a TV, mid-slide"> |
 | `dock_frost` | <img src="switches/dock_frost.jpg" width="320" alt="dock_frost on a TV: the picture blurred behind the dock"> |
+| `focus_scale` | <img src="switches/focus_scale.jpg" width="320" alt="focus_scale 118 on a TV: the focused tile larger than the others"> |
+| `glass_jelly` | <img src="switches/glass_jelly.jpg" width="320" alt="glass_jelly on a TV: the highlight stretched as it moves"> |
 | `header_weather` | <img src="switches/header_weather.jpg" width="320" alt="header_weather on a TV: the weather under the date"> |
 | `festival` | <img src="../themes/dussehra/screenshot.jpg" width="320" alt="festival on a TV"> |
 | `seasonal_skin` | <img src="../themes/halloween/screenshot.jpg" width="320" alt="seasonal_skin on a TV"> |

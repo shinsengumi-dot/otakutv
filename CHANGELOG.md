@@ -1,7 +1,24 @@
 # Changelog
 
 OtakuTV follows [Semantic Versioning](https://semver.org/). The launcher's `versionName` carries the OtakuTV
-version (`0.2.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+version (`0.3.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+
+## [0.3.0] - 2026-12-08
+
+### Added
+
+- `focus_scale` (100 to 130): how much the focused app grows; the others shrink to leave it room.
+- `glass_jelly`: the focus highlight stretches along its move with the spring's speed (up to 14 %) and settles
+  back, a liquid-glass feel that only scales the cached highlight.
+- `dock_frost` also frosts the round buttons of the top bar at rest; focused, they keep their solid white.
+
+### Changed
+
+- The example theme uses `single_row` with `dock_band_all`: one frosted band across the screen instead of a framed
+  first row over an unframed second one, and no vertical moves, which dropped 34 to 61 % of frames on the Mi Box 3.
+
+Janky frames on the Mi Box 3, focus moving along the whole row and back, second run after a theme push: 5.4 % with
+the single row, 6.3 % with `focus_scale` 118 and the frosted buttons, 2.9 % with `glass_jelly` added.
 
 ## [0.2.0] - 2026-12-07
 

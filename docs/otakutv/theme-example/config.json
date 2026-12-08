@@ -29,5 +29,9 @@
   "reduced_motion": false,
   "focus_overshoot": true,
   "glass_style": "glass",
-  "dock_frost": true
+  "dock_frost": true,
+  "single_row": true,
+  "dock_band_all": true,
+  "focus_scale": 118,
+  "glass_jelly": true
 }
