@@ -8,8 +8,11 @@ version (`0.3.0-otakutv`); it is based on Clean Your TV launcher 3.5.
 ### Added
 
 - `focus_scale` (100 to 130): how much the focused app grows; the others shrink to leave it room.
-- `glass_jelly`: the focus highlight stretches along its move with the spring's speed (up to 14 %) and settles
-  back, a liquid-glass feel that only scales the cached highlight.
+- `glass_jelly`: the focus highlight stretches along its move with the spring's speed, up to 30 %, from its
+  trailing edge (anchored once per move), and settles back: a drop pulled towards the next app. Only the cached
+  highlight's scale changes.
+- In `single_row`, the App library is a tile of the row, inside the band, instead of a screen-wide pill: at the end
+  of the row the apps no longer scroll away and the band no longer shrinks to a sliver.
 - `dock_frost` also frosts the round buttons of the top bar at rest (not the VPN badge); focused, they keep their solid
   white.
 
@@ -19,11 +22,14 @@ version (`0.3.0-otakutv`); it is based on Clean Your TV launcher 3.5.
   first row over an unframed second one, and no vertical moves, which dropped 34 to 61 % of frames on the Mi Box 3.
 
 Janky frames on the Mi Box 3, focus moving along the whole row and back, second run after a theme push: 3 to 6 %
-with the single row, `focus_scale` 118, the frosted buttons and `glass_jelly` (single runs of 5.4 %, 6.3 % and 2.9 %
-as each was added: within run-to-run noise, so none of them measurably costs frames).
+with the single row, `focus_scale` 118, the frosted buttons and the first `glass_jelly`; 0.1 to 1.6 % with the
+library tile and the stronger jelly (99th percentile 12 to 18 ms, was 34 to 40 ms), as the band no longer changes
+width while the row scrolls.
 
-Not done: refracting the wallpaper behind the moving highlight (feasible in principle on this box, not built or
-measured), a moving specular highlight, and smooth vertical scrolling in grid layouts (the single row avoids it).
+Not done: refracting the wallpaper behind the moving highlight. A throwaway test bent the wallpaper around the
+highlight with `drawBitmapMesh` on every spring frame: 0.14 % janky frames, so it is affordable on this box. Showing
+it needs the band out of the grid's decoration, as a still view under the lens. Also not done: a moving specular
+highlight, and smooth vertical scrolling in grid layouts (the single row avoids it).
 
 ## [0.2.0] - 2026-12-07
 
