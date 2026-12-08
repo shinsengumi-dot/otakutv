@@ -222,6 +222,8 @@ final class Config {
     int focusScalePercent;
     /** config.json glass_jelly: the focus highlight stretches along its move like liquid (off by default). */
     boolean glassJelly;
+    /** config.json clock_flip: the screensaver shows a large glass flip clock (off by default). */
+    boolean clockFlip;
     final int wallpaperDim;
     /** The dock band's opacity in percent (config.json dock_opacity, 30-100): below 100 the wallpaper shows through. */
     final int dockOpacity;
@@ -755,6 +757,7 @@ final class Config {
         built.dockFrost = json != null && bool(json, "dock_frost", false);
         built.focusScalePercent = json == null ? 0 : integer(json, "focus_scale", 0, 100, 130);
         built.glassJelly = json != null && bool(json, "glass_jelly", false);
+        built.clockFlip = json != null && bool(json, "clock_flip", false);
         return built;
     }
 
