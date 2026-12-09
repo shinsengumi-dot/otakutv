@@ -78,11 +78,18 @@ final class FrostPill extends Drawable {
         matrix.postTranslate(-location[0] + b.left, -location[1] + b.top);
         frostPaint.getShader().setLocalMatrix(matrix);
         canvas.drawRoundRect(rect, radius, radius, frostPaint);
-        veil.setShader(new LinearGradient(0, rect.top, 0, rect.bottom, 0x38FFFFFF, 0x14FFFFFF, Shader.TileMode.CLAMP));
+        if (GlassConfig.pillTint != 0) {
+            veil.setShader(null);
+            veil.setColor(GlassConfig.pillTint);
+            canvas.drawRoundRect(rect, radius, radius, veil);
+        }
+        veil.setShader(new LinearGradient(0, rect.top, 0, rect.bottom, GlassConfig.pillVeilTop, GlassConfig.pillVeilBottom,
+                Shader.TileMode.CLAMP));
         canvas.drawRoundRect(rect, radius, radius, veil);
         float inset = 0.75f * density;
         rect.inset(inset, inset);
-        edge.setShader(new LinearGradient(0, rect.top, 0, rect.bottom, 0x99FFFFFF, 0x26FFFFFF, Shader.TileMode.CLAMP));
+        edge.setShader(new LinearGradient(0, rect.top, 0, rect.bottom, GlassConfig.pillEdgeTop, GlassConfig.pillEdgeBottom,
+                Shader.TileMode.CLAMP));
         canvas.drawRoundRect(rect, radius - inset, radius - inset, edge);
     }
 

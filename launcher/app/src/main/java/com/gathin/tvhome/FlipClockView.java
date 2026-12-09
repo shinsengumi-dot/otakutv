@@ -22,12 +22,9 @@ import java.util.Calendar;
 public class FlipClockView extends View {
 
     private static final long FLIP_MS = 520L;
-    private static final int CARD = 0x38FFFFFF;
-    private static final int CARD_SHADE = 0x24FFFFFF;
-    private static final int DIGIT = 0xFFF7F7F9;
-    private static final int HINGE = 0x66000000;
-    private static final int COLON = 0xCCFFFFFF;
-    private static final int RIM = 0x66FFFFFF;
+    /** Glass cards: translucent white, darker lower half, bright digits, a lit rim. */
+    private static final int CARD = 0x38FFFFFF, CARD_SHADE = 0x24FFFFFF, DIGIT = 0xFFF7F7F9, HINGE = 0x66000000,
+            COLON = 0xCCFFFFFF, RIM = 0x66FFFFFF;
 
     private final Paint cardPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint digitPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -36,16 +33,14 @@ public class FlipClockView extends View {
     private final Paint rimPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Camera camera = new Camera();
     private final Matrix matrix = new Matrix();
-    private final RectF card = new RectF();
+    private final RectF card = new RectF();   // reused for each card half
     private final Rect bounds = new Rect();
 
-    private final char[] shown = new char[6];
-    private final char[] previous = new char[6];
+    private final char[] shown = new char[6], previous = new char[6];
     private final long[] flipStart = new long[6];
 
     private float digitW = 200f, digitH = 290f, gapIn, gapColon, colonW, radius;
-    private boolean running;
-
+    private boolean running;   // ticking each second while shown
     private final Runnable second = new Runnable() {
         @Override
         public void run() {
@@ -75,7 +70,7 @@ public class FlipClockView extends View {
         updateTime(false);
     }
 
-    /** Width of one digit card in pixels; every other size follows it. */
+    /** Width of one digit card in pixels; every other size follows it. Below: the total width for card width w. */
     public void setDigitWidth(float w) {
         digitW = w;
         digitH = w * 1.45f;
@@ -90,7 +85,6 @@ public class FlipClockView extends View {
         invalidate();
     }
 
-    /** Total width for card width {@code w}: 6 cards, 3 gaps inside the pairs, 2 colons. */
     public static float widthFor(float w) {
         return 6f * w + 3f * (w * 0.07f) + 2f * (w * 0.22f + 2f * w * 0.10f);
     }
@@ -162,10 +156,8 @@ public class FlipClockView extends View {
             half(canvas, x, now, true, CARD);
             half(canvas, x, now, false, CARD_SHADE);
         } else {
-            // Behind: the new digit's top half, the old digit's bottom half.
             half(canvas, x, now, true, CARD);
             half(canvas, x, old, false, CARD_SHADE);
-            // The flap turning on the middle hinge: the old top falls forward, then the new bottom closes.
             canvas.save();
             boolean top = p < 0.5f;
             float angle = top ? -180f * p : 180f * (1f - p);
@@ -186,7 +178,6 @@ public class FlipClockView extends View {
         canvas.drawLine(x, mid, x + digitW, mid, hingePaint);
     }
 
-    /** The top or bottom half of one card with its digit. */
     private void half(Canvas canvas, float x, String digit, boolean top, int color) {
         float mid = digitH / 2f;
         canvas.save();

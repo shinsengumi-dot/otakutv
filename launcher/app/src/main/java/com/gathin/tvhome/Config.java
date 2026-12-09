@@ -224,6 +224,10 @@ final class Config {
     boolean glassJelly;
     /** config.json clock_flip: the screensaver shows a large glass flip clock (off by default). */
     boolean clockFlip;
+    /** config.json focus_lift: how far the focused tile rises, in dp (0-24); 0 keeps the built-in behaviour. */
+    int focusLiftDp;
+    /** config.json glass_theme: light or dark glass (ThemeManager); dark by default. */
+    String glassTheme = ThemeManager.DARK;
     final int wallpaperDim;
     /** The dock band's opacity in percent (config.json dock_opacity, 30-100): below 100 the wallpaper shows through. */
     final int dockOpacity;
@@ -758,6 +762,8 @@ final class Config {
         built.focusScalePercent = json == null ? 0 : integer(json, "focus_scale", 0, 100, 130);
         built.glassJelly = json != null && bool(json, "glass_jelly", false);
         built.clockFlip = json != null && bool(json, "clock_flip", false);
+        built.focusLiftDp = json == null ? 0 : integer(json, "focus_lift", 0, 0, 24);
+        built.glassTheme = ThemeManager.normalize(json == null ? null : string(json, "glass_theme", ThemeManager.DARK));
         return built;
     }
 

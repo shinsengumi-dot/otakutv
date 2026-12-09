@@ -26,14 +26,7 @@ public class ClockDream extends DreamService {
         setContentView(R.layout.dream_clock);
         Config cfg = Config.load(this);
         ClockFormat.apply(getWindow().getDecorView(), cfg.clockFormat);
-        if (cfg.clockFlip) {
-            // The flip clock takes the thin clock's row; the date stays under it and the scene still drifts both.
-            android.view.ViewGroup content = getWindow().getDecorView().findViewById(R.id.dreamContent);
-            content.getChildAt(0).setVisibility(android.view.View.GONE);
-            flip = new FlipClockView(this);
-            flip.setDigitWidth(getResources().getDisplayMetrics().widthPixels * 0.075f);
-            content.addView(flip, 0);
-        }
+        flip = ClockScene.flipClock(getWindow().getDecorView(), cfg);
         scene = new ClockScene(getWindow().getDecorView());
         scene.useHomeWallpaper(this);
     }
