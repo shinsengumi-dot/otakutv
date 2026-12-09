@@ -3,9 +3,9 @@ package com.gathin.tvhome;
 /** glass_jelly: how much the focus highlight stretches for a spring speed. No Android types, so it is tested on the JVM. */
 final class Jelly {
     /** The largest stretch, as a fraction of the highlight's size. */
-    static final float MAX = 0.30f;
+    static final float MAX = GlassConfig.JELLY_MAX;
     /** The speed, in dp per second, that gives the largest stretch. */
-    static final float FULL_SPEED_DP = 1600f;
+    static final float FULL_SPEED_DP = GlassConfig.JELLY_FULL_SPEED_DP;
 
     private Jelly() { }
 

@@ -104,6 +104,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      * grid is laid out; the resting tiles shrink to leave the zoomed one its room, as they do for FOCUS_SCALE.
      */
     static float focusScaleSetting = 0f;
+    /** config.json focus_lift: how far a focused tile rises, in px (0 keeps advanced_effects' 4 dp on grid tiles). */
+    static float focusLiftPx = 0f;
+
+    /** The rise of a focused tile: focus_lift on every tile when set, otherwise advanced_effects' 4 dp off the dock. */
+    static float lift(boolean focused, boolean advancedEffects, boolean inDock, float density) {
+        if (!focused) return 0f;
+        if (focusLiftPx > 0f) return -focusLiftPx;
+        return advancedEffects && !inDock ? -4f * density : 0f;
+    }
 
     /** The zoom a focused tile grows to: focus_scale when set, otherwise the built-in one. */
     static float zoom(boolean animations, boolean advancedEffects) {
@@ -498,7 +507,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.name.setAlpha(focused ? 1f : restNameAlpha);
         h.card.setScaleX(focused && animations ? focusScale() : 1f);
         h.card.setScaleY(focused && animations ? focusScale() : 1f);
-        h.card.setTranslationY(focused && advancedEffects && !dockKind ? -4f * ctx.getResources().getDisplayMetrics().density : 0f);
+        h.card.setTranslationY(lift(focused, advancedEffects, dockKind, ctx.getResources().getDisplayMetrics().density));
         h.card.setTranslationZ(focused && advancedEffects ? 8f * ctx.getResources().getDisplayMetrics().density : 0f);
         h.banner.setScaleX(focused && advancedEffects ? 1.035f : 1f);
         h.banner.setScaleY(focused && advancedEffects ? 1.035f : 1f);
@@ -1062,7 +1071,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     // A short zoom with no hardware layer: building a layer for so short an animation costs more
                     // frames than it saves. The name just appears instead of fading.
                     view.animate().scaleX(s).scaleY(s)
-                            .translationY(focused && advancedEffects && !inDock ? -4f * density : 0f)
+                            .translationY(lift(focused, advancedEffects, inDock, density))
                             .translationZ(focused && advancedEffects ? 8f * density : 0f)
                             .setDuration(focused ? Motion.REDUCED_MS : 60)
                             .setInterpolator(new DecelerateInterpolator())
@@ -1074,7 +1083,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     if (focused) name.setTranslationY(density * 4f);
                 } else {
                     view.animate().scaleX(s).scaleY(s)
-                            .translationY(focused && advancedEffects && !inDock ? -4f * density : 0f)
+                            .translationY(lift(focused, advancedEffects, inDock, density))
                             .translationZ(focused && advancedEffects ? 8f * density : 0f)
                             .setDuration(advancedEffects ? (focused ? 220 : 170) : (focused ? 260 : 180))
                             .setInterpolator(focused && !overshoot ? new DecelerateInterpolator(1.5f)

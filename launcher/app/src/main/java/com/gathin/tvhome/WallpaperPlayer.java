@@ -71,7 +71,7 @@ final class WallpaperPlayer {
     private final boolean frostEnabled;
     private Bitmap frost;
     private java.util.function.Consumer<Bitmap> frostListener;
-    static final int FROST_WIDTH = 160;
+    static final int FROST_WIDTH = GlassConfig.FROST_WIDTH;
     private final int backgroundColor;
     private final List<File> files;
     private final long interval;
@@ -438,13 +438,13 @@ final class WallpaperPlayer {
         Bitmap small = Bitmap.createBitmap(fw, fh, Bitmap.Config.ARGB_8888);
         Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
         ColorMatrix saturate = new ColorMatrix();
-        saturate.setSaturation(1.35f);
+        saturate.setSaturation(GlassConfig.FROST_SATURATION);
         paint.setColorFilter(new ColorMatrixColorFilter(saturate));
         Rect src = new Rect((dw - cw) / 2, (dh - ch) / 2, (dw + cw) / 2, (dh + ch) / 2);
         new Canvas(small).drawBitmap(decoded, src, new Rect(0, 0, fw, fh), paint);
         int[] px = new int[fw * fh];
         small.getPixels(px, 0, fw, 0, 0, fw, fh);
-        FrostBlur.blur(px, fw, fh, 3, 3);
+        FrostBlur.blur(px, fw, fh, GlassConfig.FROST_RADIUS, GlassConfig.FROST_PASSES);
         small.setPixels(px, 0, fw, 0, 0, fw, fh);
         return small;
     }

@@ -9,6 +9,8 @@ import android.service.dreams.DreamService;
 public class ClockDream extends DreamService {
 
     private ClockScene scene;
+    /** clock_flip: the glass flip clock in place of the thin clock; null when off. */
+    private FlipClockView flip;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -22,7 +24,9 @@ public class ClockDream extends DreamService {
         setFullscreen(true);
         setScreenBright(false);
         setContentView(R.layout.dream_clock);
-        ClockFormat.apply(getWindow().getDecorView(), Config.load(this).clockFormat);
+        Config cfg = Config.load(this);
+        ClockFormat.apply(getWindow().getDecorView(), cfg.clockFormat);
+        flip = ClockScene.flipClock(getWindow().getDecorView(), cfg);
         scene = new ClockScene(getWindow().getDecorView());
         scene.useHomeWallpaper(this);
     }
@@ -31,11 +35,13 @@ public class ClockDream extends DreamService {
     public void onDreamingStarted() {
         super.onDreamingStarted();
         scene.start();
+        if (flip != null) flip.start();
     }
 
     @Override
     public void onDreamingStopped() {
         scene.stop();
+        if (flip != null) flip.stop();
         super.onDreamingStopped();
     }
 

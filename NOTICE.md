@@ -14,6 +14,7 @@ the add-ons) keeps its authors and their credits.
 | Outfit font (kept for the card tools) | The Outfit Project Authors | SIL OFL 1.1, [FONT-LICENSE-OFL.txt](launcher/FONT-LICENSE-OFL.txt) |
 | Fluent Emoji icons | Microsoft | MIT, [ICONS-LICENSE-FLUENT-EMOJI.txt](launcher/ICONS-LICENSE-FLUENT-EMOJI.txt) |
 | Pictures in the README screenshots (`docs/otakutv/screenshots/`) | `themes/twilight` by [Khushmansingh](https://github.com/Khushmansingh), `themes/weeb` by [Shivamingale3](https://github.com/Shivamingale3), AI-generated originals | CC0 1.0 |
+| Flip clock (`FlipClockView.java`) | [Putut Januarto](https://github.com/pututjr/Mibox-Glass-TV), ported with glass cards | MIT |
 | Weather data | [Open-Meteo](https://open-meteo.com/) | CC BY 4.0 |
 
 OtakuTV is not affiliated with Clean Your TV, Xiaomi, Google, Crunchyroll or any anime studio. Anime titles
