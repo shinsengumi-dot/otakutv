@@ -5,7 +5,7 @@
 #
 # Usage: TV_HOST=192.168.1.50 tools/otakutv-restore.sh [debloat list]
 #   e.g.  tools/otakutv-restore.sh docs/otakutv/xiaomi-mi-box-3-debloat.txt
-# The privacy tweaks have their own undo: tools/otakutv-privacy.ps1 -Undo.
+# The privacy tweaks have their own undo (PowerShell): otakutv-privacy.ps1 with -Undo.
 set -euo pipefail
 export LC_ALL=C MSYS_NO_PATHCONV=1
 [ -n "${TV_HOST:-}" ] || { echo "set TV_HOST=<box ip>. Nothing was sent to the box." >&2; exit 2; }

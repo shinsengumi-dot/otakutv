@@ -1,6 +1,7 @@
 # Windows version of otakutv-restore.sh: reset the theme to the launcher's built-in look, give the screensaver back to
 # Google's Backdrop (Chromecast ambient), and, with a debloat list, re-enable it and give Home back to the stock
-# launcher through tools\restore.ps1. The privacy tweaks have their own undo: tools\otakutv-privacy.ps1 -Undo.
+# launcher (it runs restore.ps1 for that).
+# The privacy tweaks have their own undo: tools\otakutv-privacy.ps1 -TvHost 192.168.1.50 -Undo
 #
 # Usage: tools\otakutv-restore.ps1 -TvHost 192.168.1.50 [debloat list]
 param(
