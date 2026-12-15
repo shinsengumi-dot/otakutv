@@ -19,13 +19,17 @@ public class ClockActivity extends Activity {
 
 
     private ClockScene scene;
+    /** clock_flip: the glass flip clock; null when off. */
+    private FlipClockView flip;
 
     @Override
     @SuppressWarnings("deprecation")
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.dream_clock);
-        ClockFormat.apply(getWindow().getDecorView(), Config.load(this).clockFormat);
+        Config cfg = Config.load(this);
+        ClockFormat.apply(getWindow().getDecorView(), cfg.clockFormat);
+        flip = ClockScene.flipClock(getWindow().getDecorView(), cfg);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE);
         scene = new ClockScene(getWindow().getDecorView());
@@ -36,11 +40,13 @@ public class ClockActivity extends Activity {
     protected void onResume() {
         super.onResume();
         scene.start();
+        if (flip != null) flip.start();
     }
 
     @Override
     protected void onPause() {
         scene.stop();
+        if (flip != null) flip.stop();
         super.onPause();
         finish();   // never left behind in the back stack
     }

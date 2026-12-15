@@ -522,6 +522,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         getWindow().setBackgroundDrawable(null);
         wallpaperPlayer = new WallpaperPlayer(this, root, cfg);
         AppAdapter.focusScaleSetting = cfg.focusScalePercent > 0 ? cfg.focusScalePercent / 100f : 0f;
+        AppAdapter.focusLiftPx = cfg.focusLiftDp * getResources().getDisplayMetrics().density;
+        ThemeManager.apply(cfg.glassTheme);
         sky = findViewById(R.id.sky);
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
@@ -1892,7 +1894,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         float x = r.exactCenterX() - w / 2f;
         // advanced_effects lifts a focused grid tile by 4dp and the glass follows it; dock tiles stay put (#2135).
         boolean lifted = advancedEffects && !DockSlots.inDockRow(dockRow, singleRow, position, COLUMNS);
-        float y = r.exactCenterY() - h / 2f - (lifted ? 4f * density : 0f);
+        float y = r.exactCenterY() - h / 2f - (AppAdapter.focusLiftPx > 0f ? AppAdapter.focusLiftPx : lifted ? 4f * density : 0f);
 
         ViewGroup.LayoutParams lp = glass.getLayoutParams();
         if (lp.width != (int) w || lp.height != (int) h || card.getWidth() != glassCardW) {

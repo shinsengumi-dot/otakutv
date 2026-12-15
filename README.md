@@ -272,6 +272,7 @@ tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpap
 | [`tools/b64push.py`](tools/b64push.py) | Uploads large files such as APKs in base64 chunks and verifies the checksum. |
 | [`tools/relay.py`](tools/relay.py) | Forwards a local port to the TV's ADB port, for assistants whose sandbox can't reach your network. Listens on this computer only. [Guide](tools/relay.md). |
 | [`tools/disable.sh`](tools/disable.sh), [`restore.sh`](tools/restore.sh) | Apply or undo a debloat list, the undo from the state recorded before the change. |
+| [`tools/otakutv-deploy.sh`](tools/otakutv-deploy.sh), [`otakutv-restore.sh`](tools/otakutv-restore.sh) | OtakuTV: build and install the launcher (and with `--weather` the Weather add-on), push a theme and take a screenshot; the restore resets the theme, gives the screensaver back to Backdrop and, with a list, runs `restore.sh`. PowerShell twins `.ps1`. |
 | [`tools/otakutv-privacy.ps1`](tools/otakutv-privacy.ps1) | OtakuTV: crash reports to Google off, AdGuard DNS as Private DNS, system animations at 0.5×; `-Undo` puts back the values it saved. |
 | [`tools/recovery.py`](tools/recovery.py) | Writes the record `disable.sh` needs to undo itself, and prints the restore batch. |
 | [`tools/check.py`](tools/check.py) | Compares the TV with the list that was applied, for what a firmware update undid; `--fix` puts it back. |

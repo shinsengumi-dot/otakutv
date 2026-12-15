@@ -1,7 +1,28 @@
 # Changelog
 
 OtakuTV follows [Semantic Versioning](https://semver.org/). The launcher's `versionName` carries the OtakuTV
-version (`0.3.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+version (`0.4.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+
+## [0.4.0] - 2026-12-09
+
+### Added
+
+- `focus_lift` (0 to 24 dp): the focused app rises with its highlight. Mi Box 3: 0.8 to 2.7 % janky frames at 12 dp.
+- `glass_theme` (`dark`, `light`): light or smoked glass for the dock and top buttons. All glass values now live in
+  `GlassConfig.java`; `ThemeManager.java` sets the colours.
+- `clock_flip`: a large HH:MM:SS flip clock on glass cards for the screensaver and the launcher's own clock, ported
+  from Mibox-Glass-TV (MIT). The box keeps Google's Backdrop as its screensaver; Back on Home opens the clock.
+- `tools/otakutv-deploy` and `tools/otakutv-restore` (`.sh` and `.ps1`): build, install, push a theme and check with a
+  screenshot; reset the theme, give the screensaver back to Backdrop and, with a list, undo the debloat.
+
+### Measured and not taken (Mi Box 3, Mali-450)
+
+- A tvOS tilt of the focused tile (rotationY ±5°, from glassify-my-tv): 80 % janky frames; a flat ±2° lean: 83 to
+  88 %. Any rotation of a tile is too costly on this GPU.
+- A perspective shelf (the row tilted 12°): 88 %, and the highlight no longer lines up with the tiles.
+- A coloured focus ring as a new view: `app_glow` already tints the highlight in the app's colour (0.6 to 1.1 %).
+- Per-pixel refraction in a GLSL ES 2.0 shader: the Mali-450 has no fragment `highp` (`mediump` is 10 bits), so the
+  refraction would step; it has to be computed per vertex on a mesh.
 
 ## [0.3.0] - 2026-12-08
 

@@ -33,6 +33,22 @@ import java.util.Set;
  */
 final class ClockScene {
 
+    /**
+     * clock_flip: puts the glass flip clock in place of the thin clock's row (the date stays under it, and the scene still
+     * drifts both); returns it to start and stop, or null when the key is off.
+     */
+    static FlipClockView flipClock(View root, Config cfg) {
+        if (!cfg.clockFlip) return null;
+        android.view.ViewGroup content = root.findViewById(R.id.dreamContent);
+        content.getChildAt(0).setVisibility(View.GONE);
+        FlipClockView flip = new FlipClockView(root.getContext());
+        flip.setDigitWidth(root.getResources().getDisplayMetrics().widthPixels * 0.075f);
+        // Its own width: a vertical LinearLayout's default is match_parent, which cut it to the date's width.
+        content.addView(flip, 0, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        return flip;
+    }
+
     private static final long MOVE_MS = 60_000L;
     /** The glow's colour change: 16 steps over 8 s. Animated per frame it redrew the full-screen gradient ~480 times. */
     private static final int GLOW_STEPS = 16;

@@ -234,11 +234,18 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         frostMatrix.postTranslate(-location[0] - rect.left, -location[1] - rect.top);
         frostPaint.getShader().setLocalMatrix(frostMatrix);
         g.drawRoundRect(local, radius, radius, frostPaint);
-        veil.setShader(new LinearGradient(0, 0, 0, h, 0x2EFFFFFF, 0x0AFFFFFF, Shader.TileMode.CLAMP));
+        if (GlassConfig.bandTint != 0) {
+            veil.setShader(null);
+            veil.setColor(GlassConfig.bandTint);
+            g.drawRoundRect(local, radius, radius, veil);
+        }
+        veil.setShader(new LinearGradient(0, 0, 0, h, GlassConfig.bandVeilTop, GlassConfig.bandVeilBottom,
+                Shader.TileMode.CLAMP));
         g.drawRoundRect(local, radius, radius, veil);
         float inset = 0.75f * density;
         RectF edgeRect = new RectF(inset, inset, w - inset, h - inset);
-        litEdge.setShader(new LinearGradient(0, 0, 0, h, 0x8CFFFFFF, 0x1AFFFFFF, Shader.TileMode.CLAMP));
+        litEdge.setShader(new LinearGradient(0, 0, 0, h, GlassConfig.bandEdgeTop, GlassConfig.bandEdgeBottom,
+                Shader.TileMode.CLAMP));
         litEdge.setStyle(Paint.Style.STROKE);
         litEdge.setStrokeWidth(1.25f * density);
         g.drawRoundRect(edgeRect, radius - inset, radius - inset, litEdge);

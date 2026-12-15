@@ -19,7 +19,7 @@
   "icon_only_buttons": true,
   "icon_only_inputs": true,
   "ambient_glow": false,
-  "app_glow": false,
+  "app_glow": true,
   "fade_rows": true,
   "app_library": true,
   "show_greeting": true,
@@ -33,5 +33,11 @@
   "single_row": true,
   "dock_band_all": true,
   "focus_scale": 118,
-  "glass_jelly": true
+  "glass_jelly": true,
+  "focus_lift": 12,
+  "glass_theme": "dark",
+  "clock_flip": true,
+  "clock_wallpaper": true,
+  "clock_wallpaper_dim": 35,
+  "back_opens_clock": true
 }
