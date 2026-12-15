@@ -28,11 +28,17 @@ final class GlassConfig {
     /** Mesh cells across and down the screen; 48 x 27 is a 40 px cell at 1080p. */
     static final int LENS_MESH_W = 48, LENS_MESH_H = 27;
     /** How far the lens reaches past the focus highlight, and its corner radius, in dp. */
-    static final float LENS_MARGIN_DP = 14f, LENS_CORNER_DP = 30f;
+    static final float LENS_MARGIN_DP = 24f, LENS_CORNER_DP = 36f;
     /** Magnification at the centre (0.10 = 10 %), width of the bent rim (fraction of the lens) and its extra bend. */
-    static final float LENS_MAGNIFY = 0.10f, LENS_BEVEL = 0.28f, LENS_RIM_BEND = 0.07f;
-    /** Red bends this much more and blue this much less than green; 0 turns dispersion off (one pass, not three). */
-    static final float LENS_DISPERSION = 0.012f;
+    static final float LENS_MAGNIFY = 0.12f, LENS_BEVEL = 0.32f, LENS_RIM_BEND = 0.12f;
+    /**
+     * Red bends this much more and blue this much less than green, in three mesh passes. 0.012 cost 25-28 % janky
+     * frames on the Mali-450 (one pass: 3-8 %), so it is off and the rim carries a drawn fringe instead.
+     */
+    static final float LENS_DISPERSION = 0f;
+    /** The drawn dispersion: a red line just outside the rim and a blue one just inside, this far apart in dp. */
+    static final int LENS_FRINGE_RED = 0x59FF5A4A, LENS_FRINGE_BLUE = 0x594A8CFF;
+    static final float LENS_FRINGE_DP = 1.25f;
     /** A faint white over the lens, and its rim, lit at the top. */
     static final int LENS_VEIL = 0x14FFFFFF, LENS_RIM_TOP = 0xB3FFFFFF, LENS_RIM_BOTTOM = 0x2EFFFFFF;
     static final float LENS_RIM_DP = 1.5f;

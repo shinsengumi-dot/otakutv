@@ -1,7 +1,22 @@
 # Changelog
 
 OtakuTV follows [Semantic Versioning](https://semver.org/). The launcher's `versionName` carries the OtakuTV
-version (`0.4.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+version (`0.5.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+
+## [0.5.0] - 2026-12-15
+
+### Added
+
+- `glass_lens`: Liquid Glass's lens around the focused app. The frosted band moves to a still view under the row
+  (`GlassBandView`); `LiquidLensView`, between it and the tiles, shows the picture clear inside a rounded lens that
+  follows the highlight, magnified 12 % at the centre and bent at the rim (`LensBend`), with a drawn red and blue
+  fringe. The bend is computed per vertex on a mesh, since the Mali-450 has no fragment `highp`. Every value is in
+  `GlassConfig.java`. Mi Box 3, focus along the row and back: 2.5 to 6 % janky frames.
+
+### Measured and not taken
+
+- Computed dispersion (the mesh drawn three times, red and blue bent apart): 25 to 28 % janky frames, against 3 to 8 %
+  in one pass; the fringe is drawn on the rim instead (`GlassConfig.LENS_DISPERSION` stays 0).
 
 ## [0.4.0] - 2026-12-09
 

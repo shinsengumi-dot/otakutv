@@ -30,6 +30,8 @@ final class LiquidLensView extends View {
     private final Paint mesh = new Paint(Paint.FILTER_BITMAP_FLAG);
     private final Paint red = channel(1, 0, 0), green = channel(0, 1, 0), blue = channel(0, 0, 1);
     private final Paint veil = new Paint(Paint.ANTI_ALIAS_FLAG), rim = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint fringe = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF fringeRect = new RectF();
     private final int[] location = new int[2];
     private final float density;
 
@@ -41,6 +43,8 @@ final class LiquidLensView extends View {
         veil.setColor(GlassConfig.LENS_VEIL);
         rim.setStyle(Paint.Style.STROKE);
         rim.setStrokeWidth(GlassConfig.LENS_RIM_DP * density);
+        fringe.setStyle(Paint.Style.STROKE);
+        fringe.setStrokeWidth(density);
         PorterDuffXfermode add = new PorterDuffXfermode(PorterDuff.Mode.ADD);
         green.setXfermode(add);
         blue.setXfermode(add);
@@ -106,6 +110,18 @@ final class LiquidLensView extends View {
             rimBottom = local.bottom;
         }
         c.drawRoundRect(local, radius, radius, rim);
+        if (GlassConfig.LENS_DISPERSION == 0f) {
+            // Dispersion drawn instead of computed: red just outside the rim, blue just inside.
+            float d = GlassConfig.LENS_FRINGE_DP * density;
+            fringe.setColor(GlassConfig.LENS_FRINGE_RED);
+            fringeRect.set(local);
+            fringeRect.inset(-d, -d);
+            c.drawRoundRect(fringeRect, radius + d, radius + d, fringe);
+            fringe.setColor(GlassConfig.LENS_FRINGE_BLUE);
+            fringeRect.set(local);
+            fringeRect.inset(d, d);
+            c.drawRoundRect(fringeRect, radius - d, radius - d, fringe);
+        }
     }
 
     /**
