@@ -71,6 +71,10 @@ final class WallpaperPlayer {
     private final boolean frostEnabled;
     private Bitmap frost;
     private java.util.function.Consumer<Bitmap> frostListener;
+    /** glass_lens: a clear software copy of the picture for LiquidLensView, swapped with the frost. */
+    private final boolean lensEnabled;
+    private Bitmap lens, lensPending;
+    private java.util.function.Consumer<Bitmap> lensListener;
     static final int FROST_WIDTH = GlassConfig.FROST_WIDTH;
     private final int backgroundColor;
     private final List<File> files;
@@ -110,6 +114,8 @@ final class WallpaperPlayer {
         ownTick = config.wallpaperRotationSeconds > 0;
         transition = config.wallpaperTransition;
         frostEnabled = config.dockFrost;
+        // Only where MainActivity builds the lens: a single row, with motion.
+        lensEnabled = config.dockFrost && config.glassLens && config.singleRow && config.animations && !config.reducedMotion;
         bitmapConfig = config.wallpaperTrueColor ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
         // The dim is painted into the picture (decode), so no full-screen shade layer is drawn on every frame.
         dimColor = config.wallpaperDim > 0 ? (config.wallpaperDim * 255 / 100) << 24 : 0;
@@ -162,10 +168,11 @@ final class WallpaperPlayer {
         File first = WallpaperRotation.find(playable, previous);
         if (first == null) first = WallpaperRotation.pick(playable, previous, order, random);
         while (first != null) {
-            Bitmap[] frostOut = new Bitmap[1];
+            Bitmap[] frostOut = new Bitmap[2];
             Bitmap bitmap = decode(first, frostOut);
             if (bitmap != null) {
                 show(bitmap);
+                lensPending = frostOut[1];
                 setFrost(frostOut[0]);
                 // The picture covers the whole screen: the root's plain colour under it is overdraw.
                 root.setBackground(null);
@@ -206,6 +213,7 @@ final class WallpaperPlayer {
         // let Android reclaim its native buffer after rendering releases it instead of recycling it mid-frame.
         current = null;
         displayed = "";
+        lensPending = null;
         setFrost(null);
         root.setBackgroundColor(backgroundColor);
     }
@@ -244,7 +252,7 @@ final class WallpaperPlayer {
         File next = selected;
         loading = true;
         decoder.execute(() -> {
-            Bitmap[] frostOut = new Bitmap[1];
+            Bitmap[] frostOut = new Bitmap[2];
             Bitmap bitmap = decode(next, frostOut);
             root.post(() -> {
                 loading = false;
@@ -258,6 +266,7 @@ final class WallpaperPlayer {
                     update();
                     return;
                 }
+                lensPending = frostOut[1];
                 showAnimated(bitmap, frostOut[0]);
                 displayed = next.getName();
                 showCaption(true);
@@ -364,6 +373,9 @@ final class WallpaperPlayer {
         Bitmap old = current;
         current = bitmap;
         animating = true;
+        // glass_lens: the lens fades out for the slide (its picture would otherwise stand still over the moving one)
+        // and back in with the new picture when setFrost hands it over.
+        if (lensEnabled && lensListener != null) lensListener.accept(null);
         incoming.setImageBitmap(bitmap);
         incoming.setVisibility(View.VISIBLE);
         Runnable end = () -> {
@@ -419,7 +431,29 @@ final class WallpaperPlayer {
         if (listener != null) listener.accept(frost);
     }
 
+    /** glass_lens: called now with the current clear copy (or null) and again with each picture's. */
+    void setLensListener(java.util.function.Consumer<Bitmap> listener) {
+        lensListener = listener;
+        if (listener != null) listener.accept(lens);
+    }
+
+    /** The clear copy for the lens: the picture as CENTER_CROP shows it, GlassConfig.LENS_SOURCE_WIDTH wide. */
+    private Bitmap makeLens(Bitmap decoded) {
+        int dw = decoded.getWidth(), dh = decoded.getHeight(), cw = dw, ch = dh;
+        if ((long) dw * height > (long) dh * width) cw = (int) ((long) dh * width / height);
+        else ch = (int) ((long) dw * height / width);
+        int lw = GlassConfig.LENS_SOURCE_WIDTH, lh = Math.max(1, Math.round(lw * (float) height / width));
+        Bitmap out = Bitmap.createBitmap(lw, lh, Bitmap.Config.ARGB_8888);
+        new Canvas(out).drawBitmap(decoded, new Rect((dw - cw) / 2, (dh - ch) / 2, (dw + cw) / 2, (dh + ch) / 2),
+                new Rect(0, 0, lw, lh), new Paint(Paint.FILTER_BITMAP_FLAG));
+        return out;
+    }
+
     private void setFrost(Bitmap next) {
+        if (lensEnabled) {
+            lens = lensPending;   // never recycled, like the frost: a display list may still hold the old one
+            if (lensListener != null) lensListener.accept(lens);
+        }
         // Never recycled: a display list can still hold the old one, and at 160x90 it is about 56 KB.
         frost = next;
         if (frostListener != null) frostListener.accept(next);
@@ -474,6 +508,7 @@ final class WallpaperPlayer {
             if (frostEnabled) {
                 try {
                     frostOut[0] = makeFrost(decoded);
+                    if (lensEnabled) frostOut[1] = makeLens(decoded);
                 } catch (Exception | OutOfMemoryError ignored) {
                     frostOut[0] = null;   // the dock keeps its plain band
                 }

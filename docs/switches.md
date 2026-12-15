@@ -38,6 +38,7 @@ rule sit on its wanted list until a screenshot arrives.
 | `focus_lift` | <img src="switches/focus_lift.jpg" width="320" alt="focus_lift 12 on a TV: the focused tile raised with its highlight"> |
 | `glass_theme` | <img src="switches/glass_theme.jpg" width="320" alt="glass_theme light on a TV: a whiter frosted dock and buttons"> |
 | `clock_flip` | <img src="switches/clock_flip.jpg" width="320" alt="clock_flip on a TV: a glass flip clock with the date under it"> |
+| `glass_lens` | <img src="switches/glass_lens.jpg" width="320" alt="glass_lens on a TV: clear bent glass around the focused app in the frosted band"> |
 | `header_weather` | <img src="switches/header_weather.jpg" width="320" alt="header_weather on a TV: the weather under the date"> |
 | `festival` | <img src="../themes/dussehra/screenshot.jpg" width="320" alt="festival on a TV"> |
 | `seasonal_skin` | <img src="../themes/halloween/screenshot.jpg" width="320" alt="seasonal_skin on a TV"> |

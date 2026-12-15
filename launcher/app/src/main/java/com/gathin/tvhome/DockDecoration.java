@@ -82,6 +82,13 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     }
 
     /** dock_frost: the wallpaper's blurred copy (WallpaperPlayer), or null when there is no picture. */
+    /** glass_lens: where the rendered glass goes instead of the grid's canvas; null draws it here. */
+    private GlassBandView sink;
+
+    void setSink(GlassBandView band) {
+        sink = band;
+    }
+
     void setFrost(Bitmap blurred) {
         frost = blurred;
         frostPaint.setShader(blurred == null ? null
@@ -176,6 +183,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             shaderTop = rect.top;
             shaderBottom = rect.bottom;
         }
+        if (frost == null && sink != null) sink.show(null, 0, 0, 0f);   // no picture: no glass, no lens
         if (frost != null) {
             drawFrost(c, parent, radius);
             return;
@@ -209,6 +217,11 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             }
             if (now - lastMoveAt >= SETTLE_MS) compose(parent, radius);
             else parent.postInvalidateDelayed(SETTLE_MS + 20);
+        }
+        if (sink != null) {
+            // glass_lens: the band lives in its own still view under the grid, with the lens between it and the tiles.
+            sink.show(composed, location[0] + Math.round(rect.left), location[1] + Math.round(rect.top), radius);
+            return;
         }
         if (composed != null) c.drawBitmap(composed, rect.left, rect.top, null);
     }

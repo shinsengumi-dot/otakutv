@@ -39,5 +39,6 @@
   "clock_flip": true,
   "clock_wallpaper": true,
   "clock_wallpaper_dim": 35,
-  "back_opens_clock": true
+  "back_opens_clock": true,
+  "glass_lens": true
 }
