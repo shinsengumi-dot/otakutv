@@ -114,7 +114,8 @@ final class WallpaperPlayer {
         ownTick = config.wallpaperRotationSeconds > 0;
         transition = config.wallpaperTransition;
         frostEnabled = config.dockFrost;
-        lensEnabled = config.dockFrost && config.glassLens;
+        // Only where MainActivity builds the lens: a single row, with motion.
+        lensEnabled = config.dockFrost && config.glassLens && config.singleRow && config.animations && !config.reducedMotion;
         bitmapConfig = config.wallpaperTrueColor ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
         // The dim is painted into the picture (decode), so no full-screen shade layer is drawn on every frame.
         dimColor = config.wallpaperDim > 0 ? (config.wallpaperDim * 255 / 100) << 24 : 0;
@@ -372,6 +373,9 @@ final class WallpaperPlayer {
         Bitmap old = current;
         current = bitmap;
         animating = true;
+        // glass_lens: the lens fades out for the slide (its picture would otherwise stand still over the moving one)
+        // and back in with the new picture when setFrost hands it over.
+        if (lensEnabled && lensListener != null) lensListener.accept(null);
         incoming.setImageBitmap(bitmap);
         incoming.setVisibility(View.VISIBLE);
         Runnable end = () -> {

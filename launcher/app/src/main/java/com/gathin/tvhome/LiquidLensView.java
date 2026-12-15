@@ -1,5 +1,6 @@
 package com.gathin.tvhome;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -20,6 +21,7 @@ import android.view.View;
  * rim, with the red and blue channels pulled slightly apart (dispersion). The Mali-450 has no fragment highp, so the
  * bend is computed per vertex on a mesh (drawBitmapMesh), not per pixel in a shader. Only this view redraws per frame.
  */
+@SuppressLint("ViewConstructor")   // built in code only (MainActivity), never inflated
 final class LiquidLensView extends View {
     private static final int MW = GlassConfig.LENS_MESH_W, MH = GlassConfig.LENS_MESH_H;
     private Bitmap src;
@@ -59,10 +61,49 @@ final class LiquidLensView extends View {
         return p;
     }
 
-    /** The clear, sharp picture the lens shows (a software copy of the wallpaper), or null to hide the lens. */
+    /** Fades the lens out and in around a picture change; multiplied with the highlight's own alpha. */
+    private float fade = 1f;
+    private float followAlpha = 1f;
+    private android.animation.ValueAnimator fader;
+
+    /**
+     * The clear, sharp picture the lens shows (a software copy of the wallpaper). Null fades the lens out and keeps the
+     * old picture until it is gone; a picture fades it back in.
+     */
     void setSource(Bitmap picture) {
-        src = picture;
-        invalidate();
+        if (picture != null) src = picture;
+        fadeTo(picture == null ? 0f : 1f, picture == null ? GlassConfig.LENS_FADE_OUT_MS : GlassConfig.LENS_FADE_IN_MS);
+    }
+
+    private void fadeTo(float target, long ms) {
+        if (fader != null) fader.cancel();
+        if (src == null || ms <= 0) {
+            fade = target;
+            applyAlpha();
+            return;
+        }
+        fader = android.animation.ValueAnimator.ofFloat(fade, target).setDuration(ms);
+        fader.addUpdateListener(a -> {
+            fade = (float) a.getAnimatedValue();
+            applyAlpha();
+        });
+        fader.start();
+    }
+
+    /** The highlight's alpha; the lens shows as much of itself as the highlight does, times the picture fade. */
+    void follow(float highlightAlpha) {
+        followAlpha = highlightAlpha;
+        applyAlpha();
+    }
+
+    private void applyAlpha() {
+        setAlpha(followAlpha * fade);
+    }
+
+    /** Alpha is applied to each draw (mesh, veil, rim) instead of through an offscreen layer the size of the screen. */
+    @Override
+    public boolean hasOverlappingRendering() {
+        return false;
     }
 
     /** The focus highlight's rectangle on screen; the lens is that plus GlassConfig.LENS_MARGIN_DP all round. */

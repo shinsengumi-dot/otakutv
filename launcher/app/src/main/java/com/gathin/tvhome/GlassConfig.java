@@ -42,6 +42,8 @@ final class GlassConfig {
     /** A faint white over the lens, and its rim, lit at the top. */
     static final int LENS_VEIL = 0x14FFFFFF, LENS_RIM_TOP = 0xB3FFFFFF, LENS_RIM_BOTTOM = 0x2EFFFFFF;
     static final float LENS_RIM_DP = 1.5f;
+    /** The lens fades out as a new picture starts to slide in and back in with it, in ms. */
+    static final long LENS_FADE_OUT_MS = 150, LENS_FADE_IN_MS = 260;
 
     // Colours, from ThemeManager (ARGB). Dock band: veil top and bottom, lit edge top and bottom, tint over the blur.
     static int bandVeilTop = 0x2EFFFFFF, bandVeilBottom = 0x0AFFFFFF;

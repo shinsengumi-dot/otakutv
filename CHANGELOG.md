@@ -11,7 +11,19 @@ version (`0.5.0-otakutv`); it is based on Clean Your TV launcher 3.5.
   (`GlassBandView`); `LiquidLensView`, between it and the tiles, shows the picture clear inside a rounded lens that
   follows the highlight, magnified 12 % at the centre and bent at the rim (`LensBend`), with a drawn red and blue
   fringe. The bend is computed per vertex on a mesh, since the Mali-450 has no fragment `highp`. Every value is in
-  `GlassConfig.java`. Mi Box 3, focus along the row and back: 2.5 to 6 % janky frames.
+  `GlassConfig.java`. The lens follows the highlight on every drawn frame (springs, row scroll, fades) and fades out
+  while a new picture slides in, back in with it.
+
+  Janky frames on the Mi Box 3, same build and session, `glass_lens` off then on:
+
+  | | Off | On |
+  |---|---|---|
+  | Focus along the row and back (three runs) | 1.4 %, 0 %, 0.2 % (99th percentile 12-17 ms) | 0.6 %, 0.5 %, 0.8 % (14-15 ms) |
+  | At rest, a picture sliding in every 6 s | 3.8 % | 5.8 % |
+
+  An earlier build drew 2.5 to 6 %: it allocated a gradient and a blend mode on every frame.
+
+  Not done: a specular highlight that follows the D-pad.
 
 ### Measured and not taken
 

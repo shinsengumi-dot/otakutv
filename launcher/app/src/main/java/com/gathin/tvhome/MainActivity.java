@@ -731,6 +731,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 root.addView(glassBand, at, full);
                 root.addView(lens, at + 1, new FrameLayout.LayoutParams(full));
                 glassBand.setOnChange(() -> lens.invalidate());
+                // The highlight also moves with the row's scroll, is hidden directly and refitted in places that do
+                // not go through the springs: follow every change, checked once per drawn frame.
+                glass.getViewTreeObserver().addOnPreDrawListener(() -> {
+                    float[] now = {glass.getX(), glass.getY(), glass.getScaleX(), glass.getScaleY(), glass.getAlpha(),
+                            glass.getWidth(), glass.getHeight()};
+                    if (!java.util.Arrays.equals(now, lensSeen)) {
+                        System.arraycopy(now, 0, lensSeen, 0, now.length);
+                        updateLens();
+                    }
+                    return true;
+                });
                 dock.setSink(glassBand);
                 wallpaperPlayer.setLensListener(lens::setSource);
             }
@@ -1995,8 +2006,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         float top = glass.getY() + glass.getPivotY() * (1f - glass.getScaleY());
         float pad = 6f * density;   // GlassView's glow inset: the slab itself sits that far inside the view
         lens.setLens(left + pad, top + pad, left + w * glass.getScaleX() - pad, top + h * glass.getScaleY() - pad);
-        lens.setAlpha(glass.getAlpha());
+        lens.follow(glass.getAlpha());
     }
+
+    /** glass_lens: the highlight's state when the lens last followed it, to follow every other change too. */
+    private final float[] lensSeen = new float[7];
 
     private void applyJelly() {
         float sx = Jelly.stretch(jellyVx, density), sy = Jelly.stretch(jellyVy, density);
