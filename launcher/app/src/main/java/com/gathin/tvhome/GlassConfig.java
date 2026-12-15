@@ -22,6 +22,21 @@ final class GlassConfig {
     /** The speed, in dp per second, that gives the largest stretch. */
     static final float JELLY_FULL_SPEED_DP = 1600f;
 
+    // glass_lens (LiquidLensView, LensBend): the clear lens around the focused app.
+    /** Width of the lens's clear copy of the wallpaper in px (software, made once per picture). */
+    static final int LENS_SOURCE_WIDTH = 640;
+    /** Mesh cells across and down the screen; 48 x 27 is a 40 px cell at 1080p. */
+    static final int LENS_MESH_W = 48, LENS_MESH_H = 27;
+    /** How far the lens reaches past the focus highlight, and its corner radius, in dp. */
+    static final float LENS_MARGIN_DP = 14f, LENS_CORNER_DP = 30f;
+    /** Magnification at the centre (0.10 = 10 %), width of the bent rim (fraction of the lens) and its extra bend. */
+    static final float LENS_MAGNIFY = 0.10f, LENS_BEVEL = 0.28f, LENS_RIM_BEND = 0.07f;
+    /** Red bends this much more and blue this much less than green; 0 turns dispersion off (one pass, not three). */
+    static final float LENS_DISPERSION = 0.012f;
+    /** A faint white over the lens, and its rim, lit at the top. */
+    static final int LENS_VEIL = 0x14FFFFFF, LENS_RIM_TOP = 0xB3FFFFFF, LENS_RIM_BOTTOM = 0x2EFFFFFF;
+    static final float LENS_RIM_DP = 1.5f;
+
     // Colours, from ThemeManager (ARGB). Dock band: veil top and bottom, lit edge top and bottom, tint over the blur.
     static int bandVeilTop = 0x2EFFFFFF, bandVeilBottom = 0x0AFFFFFF;
     static int bandEdgeTop = 0x8CFFFFFF, bandEdgeBottom = 0x1AFFFFFF;

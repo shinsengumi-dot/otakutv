@@ -232,6 +232,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private Drawable.ConstantState vpnPlainBackground;
     private ColorStateList vpnPlainInk;
     private SpringAnimation springX, springY;
+    /** glass_lens: the band's still view and the lens over it; null when off. */
+    private GlassBandView glassBand;
+    private LiquidLensView lens;
     /** glass_jelly: the springs' last speeds (px/s), turned into a stretch of the highlight along its move. */
     private float jellyVx, jellyVy;
     /** The edge the stretch is anchored to is chosen when a move starts and kept until the springs settle. */
@@ -716,6 +719,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 if (pill != null) pills.add(pill);
             }
             DockDecoration frostedDock = dock;
+            if (cfg.glassLens && dock != null && singleRow && animations && !reducedMotion) {
+                // glass_lens: the band becomes a still view under the grid, the lens a view between it and the tiles.
+                View rowLayer = grid;
+                while (rowLayer.getParent() != root) rowLayer = (View) rowLayer.getParent();
+                int at = root.indexOfChild(rowLayer);
+                glassBand = new GlassBandView(this);
+                lens = new LiquidLensView(this, glassBand);
+                FrameLayout.LayoutParams full = new FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+                root.addView(glassBand, at, full);
+                root.addView(lens, at + 1, new FrameLayout.LayoutParams(full));
+                glassBand.setOnChange(() -> lens.invalidate());
+                dock.setSink(glassBand);
+                wallpaperPlayer.setLensListener(lens::setSource);
+            }
             wallpaperPlayer.setFrostListener(blurred -> {
                 if (frostedDock != null) {
                     frostedDock.setFrost(blurred);
@@ -863,6 +881,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             springX.addEndListener(settle);
             springY.addEndListener(settle);
         }
+        // glass_lens: the lens follows the highlight on every spring frame (updateLens returns at once when it is off).
+        springX.addUpdateListener((anim, value, velocity) -> updateLens());
+        springY.addUpdateListener((anim, value, velocity) -> updateLens());
         for (SpringAnimation s : new SpringAnimation[]{springX, springY}) {
             if (reducedMotion) {
                 Motion.reduce(s);
@@ -1921,8 +1942,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             springY.cancel();
             glass.setTranslationX(x);
             glass.setTranslationY(y);
-            if (animations && !reducedMotion) glass.animate().alpha(1f).setDuration(180).start();
-            else glass.setAlpha(1f);
+            if (animations && !reducedMotion) {
+                glass.animate().alpha(1f).setDuration(180).setUpdateListener(a -> updateLens()).start();
+            } else {
+                glass.setAlpha(1f);
+            }
             glassShown = true;
         } else if (!animations) {
             springX.cancel();
@@ -1933,6 +1957,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             springX.animateToFinalPosition(x - glassScrollShiftX);
             springY.animateToFinalPosition(y - glassScrollShift);
         }
+        updateLens();
         View item = (View) card.getParent();
         if (dockRow && (singleRow || position < COLUMNS)) {
             // Dock: park it at the bottom of the screen and show the top shelf for this app. In a single row
@@ -1962,6 +1987,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * glass_jelly: stretch along the faster axis, a little thinner across it, at most 30 %. The trailing edge stays put
      * and the leading edge runs ahead, so the glass reads as a drop pulled towards the next app, not a pulse.
      */
+    /** glass_lens: the lens follows the highlight's visible rectangle, its stretch and its fade included. */
+    private void updateLens() {
+        if (lens == null) return;
+        float w = glass.getWidth(), h = glass.getHeight();
+        float left = glass.getX() + glass.getPivotX() * (1f - glass.getScaleX());
+        float top = glass.getY() + glass.getPivotY() * (1f - glass.getScaleY());
+        float pad = 6f * density;   // GlassView's glow inset: the slab itself sits that far inside the view
+        lens.setLens(left + pad, top + pad, left + w * glass.getScaleX() - pad, top + h * glass.getScaleY() - pad);
+        lens.setAlpha(glass.getAlpha());
+    }
+
     private void applyJelly() {
         float sx = Jelly.stretch(jellyVx, density), sy = Jelly.stretch(jellyVy, density);
         if (!jellyAnchored && (jellyVx != 0f || jellyVy != 0f)) {
@@ -2330,8 +2366,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!glassShown) return;
         glassShown = false;
         glass.animate().cancel();
-        if (animations && !reducedMotion) glass.animate().alpha(0f).setDuration(160).start();
-        else glass.setAlpha(0f);
+        if (animations && !reducedMotion) {
+            glass.animate().alpha(0f).setDuration(160).setUpdateListener(a -> updateLens()).start();
+        } else {
+            glass.setAlpha(0f);
+            updateLens();
+        }
     }
 
     // ---- optional system stats (config.xml show_stats) --------------------------------------------

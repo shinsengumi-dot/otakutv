@@ -228,6 +228,8 @@ final class Config {
     int focusLiftDp;
     /** config.json glass_theme: light or dark glass (ThemeManager); dark by default. */
     String glassTheme = ThemeManager.DARK;
+    /** config.json glass_lens: a clear, bent lens around the focused app over the frosted band (needs dock_frost). */
+    boolean glassLens;
     final int wallpaperDim;
     /** The dock band's opacity in percent (config.json dock_opacity, 30-100): below 100 the wallpaper shows through. */
     final int dockOpacity;
@@ -763,6 +765,7 @@ final class Config {
         built.glassJelly = json != null && bool(json, "glass_jelly", false);
         built.clockFlip = json != null && bool(json, "clock_flip", false);
         built.focusLiftDp = json == null ? 0 : integer(json, "focus_lift", 0, 0, 24);
+        built.glassLens = json != null && bool(json, "glass_lens", false);
         built.glassTheme = ThemeManager.normalize(json == null ? null : string(json, "glass_theme", ThemeManager.DARK));
         return built;
     }
