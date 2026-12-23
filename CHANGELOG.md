@@ -1,7 +1,17 @@
 # Changelog
 
 OtakuTV follows [Semantic Versioning](https://semver.org/). The launcher's `versionName` carries the OtakuTV
-version (`0.5.0-otakutv`); it is based on Clean Your TV launcher 3.5.
+version (`0.6.0-otakutv`); it is based on Clean Your TV launcher 3.8.
+
+## [0.6.0] - 2026-12-23
+
+### Changed
+
+- Merged Clean Your TV up to launcher 3.8: 1,602 commits of TV lists, docs, tools, themes, add-ons and launcher
+  changes. Every OtakuTV key keeps its name and its default.
+- Inter is slimmer, 552 KB instead of 880 KB: the optical-size axis is pinned at the value the launcher already drew
+  (14), the weight axis keeps 200 to 600, and stylistic alternates it never used are gone. All 2,852 characters stay,
+  with the same widths and outlines.
 
 ## [0.5.0] - 2026-12-15
 
