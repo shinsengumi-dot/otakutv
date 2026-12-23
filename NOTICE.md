@@ -10,7 +10,7 @@ the add-ons) keeps its authors and their credits.
 | Launcher, tools, lists, themes | Gathin and the Clean Your TV contributors | MIT |
 | Weather add-on (`addons/weather/`) | [@Sumyabazar1](https://github.com/Sumyabazar1) | MIT |
 | OtakuTV changes (see [CHANGELOG.md](CHANGELOG.md)) | [@shinsengumi-dot](https://github.com/shinsengumi-dot) | MIT |
-| Inter font (`launcher/app/src/main/res/font/inter.ttf`) | The Inter Project Authors | SIL OFL 1.1, [FONT-LICENSE-INTER-OFL.txt](launcher/FONT-LICENSE-INTER-OFL.txt) |
+| Inter font 4.1 (`launcher/app/src/main/res/font/inter.ttf`), modified: `opsz` pinned at 14, `wght` 200 to 600, unused alternates removed with fontTools | The Inter Project Authors | SIL OFL 1.1, [FONT-LICENSE-INTER-OFL.txt](launcher/FONT-LICENSE-INTER-OFL.txt) |
 | Outfit font (kept for the card tools) | The Outfit Project Authors | SIL OFL 1.1, [FONT-LICENSE-OFL.txt](launcher/FONT-LICENSE-OFL.txt) |
 | Fluent Emoji icons | Microsoft | MIT, [ICONS-LICENSE-FLUENT-EMOJI.txt](launcher/ICONS-LICENSE-FLUENT-EMOJI.txt) |
 | Pictures in the README screenshots (`docs/otakutv/screenshots/`) | `themes/twilight` by [Khushmansingh](https://github.com/Khushmansingh), `themes/weeb` by [Shivamingale3](https://github.com/Shivamingale3), AI-generated originals | CC0 1.0 |
